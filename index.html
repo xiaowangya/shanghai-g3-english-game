@@ -46,7 +46,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .brand-group { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .brand-title {
@@ -73,23 +73,39 @@
       border: 2px solid #c7d7fe;
       border-radius: 22px;
       padding: 20px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       box-shadow: 0 6px 20px rgba(37, 99, 235, 0.08);
+    }
+    .resume-card {
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border: 2px solid #34d399;
+      border-radius: 22px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.14);
+    }
+    .weak-card {
+      background: linear-gradient(135deg, #fff7ed 0%, #fef2f2 100%);
+      border: 2px solid #fdba74;
+      border-radius: 22px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 20px rgba(234, 88, 12, 0.1);
     }
     .hero-row {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
     @media (min-width: 640px) {
-      .hero-card { padding: 24px; }
+      .hero-card { padding: 22px 24px; }
       .hero-row { flex-direction: row; align-items: center; justify-content: space-between; }
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       padding: 4px 12px;
       border-radius: 999px;
       font-size: 12px;
@@ -104,7 +120,7 @@
       justify-content: space-between;
       gap: 10px;
       padding: 14px 18px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .mode-tabs {
       display: inline-flex;
@@ -161,6 +177,7 @@
     .btn-green { background: #10b981; color: #fff; border-color: #059669; box-shadow: 0 4px 0 #059669; }
     .btn-purple { background: #7c3aed; color: #fff; border-color: #6d28d9; box-shadow: 0 4px 0 #5b21b6; }
     .btn-orange { background: #d97706; color: #fff; border-color: #b45309; box-shadow: 0 4px 0 #b45309; }
+    .btn-red { background: #ea580c; color: #fff; border-color: #c2410c; box-shadow: 0 4px 0 #c2410c; }
 
     /* Grids */
     .world-grid {
@@ -177,10 +194,7 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 14px;
-      cursor: pointer;
-      transition: transform 0.14s ease;
     }
-    .world-card:active { transform: scale(0.97); }
     .world-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     .world-body { display: flex; align-items: center; gap: 12px; }
     .world-icon {
@@ -195,8 +209,10 @@
     }
     .world-foot {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       padding-top: 12px;
       border-top: 1px solid #e2e8f0;
     }
@@ -224,6 +240,20 @@
     }
 
     /* Gameplay UI */
+    .resume-toast {
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #047857;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
     .progress-header {
       display: flex;
       align-items: center;
@@ -445,7 +475,7 @@
         <button id="btn-home" onclick="goHome()" class="tap-btn btn-sm hidden">🏠 地图</button>
         <div>
           <h1 class="brand-title"><span>🦸‍♂️</span><span>句子超人大冒险</span></h1>
-          <p class="brand-sub">上海三年级英语 · 肯定 / 否定 / 疑问句闯关</p>
+          <p class="brand-sub">上海三年级英语 · 错题举一反三 + 自动记忆进度</p>
         </div>
       </div>
 
@@ -515,9 +545,22 @@
     </div>
   </div>
 
-  <script src="./questions.js"></script>
+  <script src="./questions.js?v=3"></script>
   <script>
     const WORLDS = window.WORLDS || [];
+    const TAG_META = window.TAG_META || {};
+    const Engine = window.QuestionEngine;
+
+    // 建立快速 ID 查找表（用于断点恢复上次做到的题目序列）
+    const QUESTION_LOOKUP = {};
+    WORLDS.forEach(w => {
+      w.questions.forEach(q => {
+        QUESTION_LOOKUP[q.id] = Object.assign({ _worldId: w.id }, q);
+      });
+      (window.VARIANT_BANK[w.id] || []).forEach(q => {
+        QUESTION_LOOKUP[q.id] = Object.assign({ _worldId: w.id }, q);
+      });
+    });
 
     // =========================================================================
     // AUDIO & SPEECH
@@ -657,25 +700,93 @@
     }
 
     // =========================================================================
-    // STORAGE & STATE
+    // PERSISTENT STORAGE (Stars + Weakness Radar + Recent Anti-Repeat + Resume Session!)
     // =========================================================================
-    const STORAGE_KEY = 'sh_g3_sentence_superhero_v2';
-    let savedData = { stars: {}, examCleared: {} };
-    try {
-      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      savedData.stars = raw.stars || {};
-      savedData.examCleared = raw.examCleared || {};
-    } catch (e) {}
+    const STORAGE_KEY = 'sh_g3_sentence_superhero_v3';
+    const OLD_KEY = 'sh_g3_sentence_superhero_v2';
 
-    function saveProgress(worldId, stars, isExamCleared) {
-      if (!savedData.stars[worldId] || stars > savedData.stars[worldId]) {
-        savedData.stars[worldId] = stars;
-      }
-      if (isExamCleared) {
-        savedData.examCleared[worldId] = true;
-      }
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData)); } catch (e) {}
+    let savedData = {
+      stars: {},
+      examCleared: {},
+      weakness: {},       // { tag: score (0..10) }
+      recentIds: [],      // 最近做过的最多 45 道题 ID，避免重复
+      difficultyMode: 'normal',
+      resumeSession: null // 断点续做快照！
+    };
+
+    function loadSavedData() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')
+                 || JSON.parse(localStorage.getItem(OLD_KEY) || 'null');
+        if (raw) {
+          savedData.stars = raw.stars || {};
+          savedData.examCleared = raw.examCleared || {};
+          savedData.weakness = raw.weakness || {};
+          savedData.recentIds = Array.isArray(raw.recentIds) ? raw.recentIds.slice(-45) : [];
+          savedData.difficultyMode = raw.difficultyMode === 'exam' ? 'exam' : 'normal';
+          savedData.resumeSession = raw.resumeSession || null;
+        }
+      } catch (e) {}
+    }
+
+    function persistAll() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData));
+      } catch (e) {}
       updateTotalStars();
+    }
+
+    function recordRecent(qId) {
+      if (!qId) return;
+      savedData.recentIds = savedData.recentIds.filter(id => id !== qId);
+      savedData.recentIds.push(qId);
+      if (savedData.recentIds.length > 45) savedData.recentIds = savedData.recentIds.slice(-45);
+    }
+
+    function updateWeakness(tag, isFirstTryCorrect) {
+      if (!tag) return;
+      const cur = savedData.weakness[tag] || 0;
+      if (isFirstTryCorrect) {
+        const next = Math.max(0, cur - 1);
+        if (next === 0) delete savedData.weakness[tag];
+        else savedData.weakness[tag] = next;
+      } else {
+        savedData.weakness[tag] = Math.min(10, cur + 2);
+      }
+      persistAll();
+    }
+
+    function saveResumeSnapshot() {
+      if (state.screen !== 'play' || !state.questions || state.questions.length === 0) return;
+      // 如果当前题已经答对但还没点“下一题”，保存下一题的索引，下次打开直接从下一题开始
+      const advance = (state.feedback && state.feedback.ok) ? 1 : 0;
+      const savePos = state.qPos + advance;
+      if (savePos >= state.questions.length) {
+        savedData.resumeSession = null;
+        persistAll();
+        return;
+      }
+      savedData.resumeSession = {
+        sessionType: state.sessionType, // 'classic' | 'fresh' | 'drill' | 'global_drill'
+        sessionTitle: state.sessionTitle,
+        worldId: state.worldId,
+        difficultyMode: savedData.difficultyMode,
+        questionIds: state.questions.map(q => q.id),
+        qPos: savePos,
+        hearts: state.hearts,
+        firstTryCorrect: state.firstTryCorrect,
+        streak: state.streak,
+        bestStreak: state.bestStreak,
+        mistakes: state.mistakes,
+        missedTags: state.missedTags,
+        savedAt: Date.now()
+      };
+      persistAll();
+    }
+
+    function clearResumeSnapshot() {
+      savedData.resumeSession = null;
+      persistAll();
     }
 
     function updateTotalStars() {
@@ -692,12 +803,15 @@
       return arr;
     }
 
-    let difficultyMode = 'normal'; // 'normal' | 'exam'
-
+    // =========================================================================
+    // RUNTIME STATE
+    // =========================================================================
     let state = {
       screen: 'map',
+      sessionType: 'classic', // 'classic' | 'fresh' | 'drill' | 'global_drill'
+      sessionTitle: '',
       worldId: null,
-      questionOrder: [],
+      questions: [],
       qPos: 0,
       hearts: 3,
       failedExam: false,
@@ -706,6 +820,8 @@
       streak: 0,
       bestStreak: 0,
       mistakes: [],
+      missedTags: [],
+      resumedNotice: false,
       feedback: null,
       l2Chosen: null,
       l2Sucked: false,
@@ -722,7 +838,8 @@
 
     function setDifficulty(mode) {
       playTone('tap');
-      difficultyMode = mode;
+      savedData.difficultyMode = mode;
+      persistAll();
       render();
     }
 
@@ -746,47 +863,53 @@
 
     function goHome() {
       playTone('tap');
+      // 保留未完成的断点进度，方便随时回来接着做！
+      if (state.screen === 'play') saveResumeSnapshot();
       state.screen = 'map';
+      state.resumedNotice = false;
       render();
     }
 
-    function currentWorld() {
-      return WORLDS.find(w => w.id === state.worldId);
+    function discardResume() {
+      playTone('tap');
+      clearResumeSnapshot();
+      render();
     }
 
     function currentQuestion() {
-      const w = currentWorld();
-      return w.questions[state.questionOrder[state.qPos]];
+      return state.questions[state.qPos];
     }
 
-    function initTileShuffles(worldId, q) {
+    function initTileShuffles(q) {
+      const wid = q._worldId || state.worldId;
       return {
-        l3Order: worldId === 3 ? shuffleIndices(q.tiles.length) : [],
-        l5Order: worldId === 5 ? shuffleIndices(q.restTiles.length) : []
+        l3Order: wid === 3 ? shuffleIndices(q.tiles.length) : [],
+        l5Order: wid === 5 ? shuffleIndices(q.restTiles.length) : []
       };
     }
 
-    function startWorld(worldId) {
-      playTone('tap');
-      const w = WORLDS.find(x => x.id === worldId);
-      const qOrder = difficultyMode === 'exam'
-        ? shuffleIndices(w.questions.length)
-        : Array.from({ length: w.questions.length }, (_, i) => i);
-      const firstQ = w.questions[qOrder[0]];
-      const sh = initTileShuffles(worldId, firstQ);
+    function launchSession({ sessionType, sessionTitle, worldId, questions, restore }) {
+      if (!questions || questions.length === 0) return;
+      const startPos = restore ? Math.min(restore.qPos || 0, questions.length - 1) : 0;
+      const curQ = questions[startPos];
+      const sh = initTileShuffles(curQ);
 
       state = {
         screen: 'play',
+        sessionType,
+        sessionTitle,
         worldId,
-        questionOrder: qOrder,
-        qPos: 0,
-        hearts: 3,
+        questions,
+        qPos: startPos,
+        hearts: restore ? (restore.hearts || 3) : 3,
         failedExam: false,
-        firstTryCorrect: 0,
+        firstTryCorrect: restore ? (restore.firstTryCorrect || 0) : 0,
         hadWrongThisQ: false,
-        streak: 0,
-        bestStreak: 0,
-        mistakes: [],
+        streak: restore ? (restore.streak || 0) : 0,
+        bestStreak: restore ? (restore.bestStreak || 0) : 0,
+        mistakes: restore ? (restore.mistakes || []) : [],
+        missedTags: restore ? (restore.missedTags || []) : [],
+        resumedNotice: !!restore,
         feedback: null,
         l2Chosen: null,
         l2Sucked: false,
@@ -800,16 +923,107 @@
         l5Placed: [],
         l5Order: sh.l5Order
       };
+      saveResumeSnapshot();
       render();
+    }
+
+    // 启动原卷经典 10 题 或 换一批全新 10 题
+    function startWorld(worldId, useFresh) {
+      playTone('tap');
+      const w = WORLDS.find(x => x.id === worldId);
+      if (!w) return;
+      let qs;
+      let type = useFresh ? 'fresh' : 'classic';
+      if (useFresh) {
+        qs = Engine.buildFreshWorldSet(worldId, savedData.recentIds, savedData.weakness, 10);
+      } else {
+        qs = w.questions.map(q => Object.assign({ _worldId: worldId }, q));
+        if (savedData.difficultyMode === 'exam') {
+          const order = shuffleIndices(qs.length);
+          qs = order.map(i => qs[i]);
+        }
+      }
+      launchSession({
+        sessionType: type,
+        sessionTitle: useFresh ? `${w.title} · 新题变式` : w.title,
+        worldId,
+        questions: qs
+      });
+    }
+
+    // 本关错题同类特训（只抽刚才错的考点，全部出新题！）
+    function startMistakeDrill() {
+      playTone('tap');
+      const tags = state.missedTags.length > 0
+        ? state.missedTags
+        : Object.keys(savedData.weakness).filter(t => savedData.weakness[t] > 0);
+      const excludeIds = state.questions.map(q => q.id).concat(savedData.recentIds.slice(-15));
+      const baseWorldId = state.worldId || 1;
+      const qs = state.sessionType === 'global_drill'
+        ? Engine.buildGlobalWeaknessDrill(savedData.weakness, excludeIds, 6)
+        : Engine.buildMistakeDrill(baseWorldId, tags, excludeIds, 6);
+
+      if (qs.length === 0) {
+        goHome();
+        return;
+      }
+      launchSession({
+        sessionType: state.sessionType === 'global_drill' ? 'global_drill' : 'drill',
+        sessionTitle: '🎯 错题同类特训（全新变式）',
+        worldId: baseWorldId,
+        questions: qs
+      });
+    }
+
+    // 首页「🔥 专属错题特训营」
+    function startGlobalWeaknessDrill() {
+      playTone('tap');
+      const qs = Engine.buildGlobalWeaknessDrill(savedData.weakness, savedData.recentIds.slice(-20), 8);
+      if (qs.length === 0) return;
+      launchSession({
+        sessionType: 'global_drill',
+        sessionTitle: '🔥 专属薄弱点特训营',
+        worldId: null,
+        questions: qs
+      });
+    }
+
+    // 恢复上次做到一半的进度
+    function resumeSavedSession() {
+      const snap = savedData.resumeSession;
+      if (!snap || !Array.isArray(snap.questionIds)) return false;
+      const qs = snap.questionIds.map(id => QUESTION_LOOKUP[id]).filter(Boolean);
+      if (qs.length === 0 || snap.qPos >= qs.length) {
+        clearResumeSnapshot();
+        return false;
+      }
+      if (snap.difficultyMode) savedData.difficultyMode = snap.difficultyMode;
+      launchSession({
+        sessionType: snap.sessionType || 'classic',
+        sessionTitle: snap.sessionTitle || '继续闯关',
+        worldId: snap.worldId,
+        questions: qs,
+        restore: snap
+      });
+      return true;
     }
 
     function nextQuestion() {
       playTone('tap');
-      const w = currentWorld();
-      if (state.qPos + 1 >= state.questionOrder.length) {
-        const ratio = state.firstTryCorrect / w.questions.length;
+      if (state.qPos + 1 >= state.questions.length) {
+        // 通关结算！
+        const total = state.questions.length;
+        const ratio = state.firstTryCorrect / total;
         const stars = ratio >= 0.9 ? 3 : ratio >= 0.7 ? 2 : 1;
-        saveProgress(w.id, stars, difficultyMode === 'exam');
+        if ((state.sessionType === 'classic' || state.sessionType === 'fresh') && state.worldId) {
+          if (!savedData.stars[state.worldId] || stars > savedData.stars[state.worldId]) {
+            savedData.stars[state.worldId] = stars;
+          }
+          if (savedData.difficultyMode === 'exam') {
+            savedData.examCleared[state.worldId] = true;
+          }
+        }
+        clearResumeSnapshot();
         state.screen = 'result';
         render();
         playTone('win');
@@ -817,8 +1031,9 @@
         return;
       }
       state.qPos++;
+      state.resumedNotice = false;
       const q = currentQuestion();
-      const sh = initTileShuffles(w.id, q);
+      const sh = initTileShuffles(q);
       state.hadWrongThisQ = false;
       state.feedback = null;
       state.l2Chosen = null;
@@ -832,40 +1047,52 @@
       state.l5Wh = null;
       state.l5Placed = [];
       state.l5Order = sh.l5Order;
+      saveResumeSnapshot();
       render();
     }
 
     function markCorrect(msg, speakSentence) {
       playTone('correct');
+      const q = currentQuestion();
+      recordRecent(q.id);
       if (!state.hadWrongThisQ) {
         state.firstTryCorrect++;
         state.streak++;
         if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        updateWeakness(q.tag, true);
       } else {
         state.streak = 0;
       }
       state.feedback = { ok: true, msg, speak: speakSentence };
+      saveResumeSnapshot();
       render();
       if (speakSentence) setTimeout(() => speakText(speakSentence), 260);
     }
 
     function markWrong(msg, recordText, correctText) {
       playTone('wrong');
+      const q = currentQuestion();
       state.streak = 0;
       if (!state.hadWrongThisQ) {
         state.hadWrongThisQ = true;
-        state.mistakes.push({ prompt: recordText, answer: correctText });
+        state.mistakes.push({ prompt: recordText, answer: correctText, tag: q.tag });
+        if (q.tag && !state.missedTags.includes(q.tag)) {
+          state.missedTags.push(q.tag);
+        }
+        updateWeakness(q.tag, false);
       }
-      if (difficultyMode === 'exam') {
+      if (savedData.difficultyMode === 'exam' && state.sessionType !== 'drill' && state.sessionType !== 'global_drill') {
         state.hearts = Math.max(0, state.hearts - 1);
         if (state.hearts === 0) {
           state.failedExam = true;
+          clearResumeSnapshot();
           state.screen = 'result';
           render();
           return;
         }
       }
       state.feedback = { ok: false, msg };
+      saveResumeSnapshot();
       render();
       const card = document.getElementById('question-card');
       if (card) {
@@ -959,8 +1186,8 @@
       if (built.length === q.answer.length && built.every((w, i) => w === q.answer[i])) {
         markCorrect(q.explain, targetStr);
       } else {
-        let tip = difficultyMode === 'exam' ? '语序或动词原形不对哦，再检查一遍！' : q.hint;
-        if (built[0] === 'Does' && built.some(t => t.endsWith('s') && t !== 'Does' && t !== 'rabbits' && t !== 'tomatoes')) {
+        let tip = savedData.difficultyMode === 'exam' ? '语序或动词原形不对哦，再检查一遍！' : q.hint;
+        if (built[0] === 'Does' && built.some(t => t.endsWith('s') && !['Does', 'rabbits', 'tomatoes', 'carrots', 'pictures', 'sunflowers', 'plants', 'biscuits'].includes(t))) {
           tip = '⚠️ 大救兵 Does 已经出场啦！后面的动词尾巴 s 必须吸走，选原形哦！';
         } else if (q.orig.includes('I ') && built.includes('I')) {
           tip = '🔄 别忘了“一变二”：疑问句里 I 要变成 you 哦！';
@@ -998,10 +1225,11 @@
       } else {
         let tip = '';
         if (state.l4Pronoun !== q.correctPronoun) {
-          if (['Tony', 'Lucy', 'Miss Xu', 'plants', 'vegetables', 'day'].includes(state.l4Pronoun)) {
+          const validPronouns = ['I', 'you', 'he', 'she', 'it', 'we', 'they', 'there'];
+          if (!validPronouns.includes(state.l4Pronoun)) {
             tip = `🙅 答句不能直接写 "${state.l4Pronoun}"，必须换成小代词（he / she / it / they）！`;
           } else if (q.correctPronoun === 'there') {
-            tip = '🪞 Is there... 提问时，照镜子答句中间要保留 there 哦！';
+            tip = '🪞 Is there / Are there 提问时，答句中间要保留 there 哦！';
           } else if (q.correctPronoun === 'I') {
             tip = '🔄 别人问 you，你要回答“我（I）”哦！';
           } else {
@@ -1010,7 +1238,7 @@
         } else {
           tip = q.mode === 'yes'
             ? '🪞 照镜子！看问句最前面是哪个词，肯定回答就用谁（Are you 用 am）！'
-            : '🪞 照镜子！否定回答（No）的结尾词必须带 n\'t（not）哦！';
+            : '🪞 照镜子！否定回答（No）的结尾词必须带 not / n\'t 哦！';
         }
         markWrong(tip, `${q.question} (${q.mode === 'yes' ? '肯定' : '否定'})`, targetStr);
       }
@@ -1028,8 +1256,8 @@
         render();
       } else {
         let tip = '再想想划线部分说的是什么？可以点右上角“📖 超人秘籍”看疑问词表！';
-        if (q.correctWh === 'How many birds') {
-          tip = '🐦 问数量时，How many 后面要立刻跟上复数名词（How many birds）！';
+        if (q.correctWh.startsWith('How many ')) {
+          tip = `🔢 问数量时，How many 后面要立刻跟上复数名词（${q.correctWh}）！`;
         }
         markWrong(tip, `${q.before}[${q.underlined}]${q.after}`, fullTarget);
       }
@@ -1064,7 +1292,9 @@
         markCorrect(q.explain, fullTarget);
       } else {
         let tip = '记住：疑问词后面要接【一般疑问句】的顺序（超人或 do/does 放最前）！';
-        if (built.includes('feels')) tip = '⚠️ does 已经出来了，feels 要把 s 吸走变成 feel！';
+        if (built.some(w => ['feels', 'tastes', 'comes from', 'runs fast'].includes(w))) {
+          tip = '⚠️ does 已经出来了，后面的动词要把 s 吸走变回原形！';
+        }
         if (built.includes('we') || built.includes('my')) tip = '🔄 别忘了“一变二”：we 变 you，my 变 your！';
         markWrong(tip, `${q.before}[${q.underlined}]${q.after}`, fullTarget);
       }
@@ -1077,18 +1307,69 @@
       return [1, 2, 3].map(n => `<span style="font-size:${sizePx}px;opacity:${n <= count ? 1 : 0.22}">⭐</span>`).join('');
     }
 
+    function renderTagPill(tag, score) {
+      const meta = TAG_META[tag] || { name: tag, icon: '📌', color: '#475569' };
+      const dot = score >= 4 ? '🔴' : '🟡';
+      return `<span class="pill" style="background:#ffffff;border:1.5px solid ${meta.color};color:${meta.color};padding:5px 12px;font-size:13px;">${dot} ${meta.icon} ${meta.name}</span>`;
+    }
+
     function renderMap() {
       document.getElementById('btn-home').classList.add('hidden');
       const totalStars = Object.values(savedData.stars).reduce((a, b) => a + b, 0);
       const rankTitle = totalStars >= 13 ? '🏆 超级英语王者' : totalStars >= 8 ? '🦸‍♂️ 句型小队长' : totalStars >= 3 ? '🌟 见习小超人' : '🐣 准备出发';
 
+      const snap = savedData.resumeSession;
+      const resumeHtml = (snap && Array.isArray(snap.questionIds) && snap.qPos < snap.questionIds.length) ? `
+        <section class="resume-card pop-in">
+          <div class="hero-row">
+            <div>
+              <div class="pill" style="background:#059669;color:#fff;margin-bottom:6px;">📌 已自动记住上次进度</div>
+              <h2 style="margin:0 0 4px;font-size:19px;font-weight:800;color:#065f46;">${snap.sessionTitle} · 做到第 ${snap.qPos + 1} / ${snap.questionIds.length} 题</h2>
+              <p style="margin:0;font-size:13px;color:#047857;">点右边按钮直接从第 ${snap.qPos + 1} 题接着做，不用重头开始！</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <button onclick="resumeSavedSession()" class="tap-btn btn-green">▶ 接着做</button>
+              <button onclick="discardResume()" class="tap-btn btn-sm" style="color:#64748b;">清除</button>
+            </div>
+          </div>
+        </section>
+      ` : '';
+
+      const weakEntries = Object.entries(savedData.weakness || {})
+        .filter(([, s]) => s > 0)
+        .sort((a, b) => b[1] - a[1]);
+
+      const weakHtml = weakEntries.length > 0 ? `
+        <section class="weak-card pop-in">
+          <div class="hero-row" style="align-items:flex-start;">
+            <div style="flex:1;">
+              <div class="pill" style="background:#ea580c;color:#fff;margin-bottom:8px;">🔥 专属错题特训营 · 哪里错练哪里</div>
+              <div style="font-size:14px;font-weight:700;color:#9a3412;margin-bottom:10px;">
+                系统已记住小朋友最容易错的 ${weakEntries.length} 个考点（连续答对后红灯会自动消除）：
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                ${weakEntries.slice(0, 5).map(([t, s]) => renderTagPill(t, s)).join('')}
+              </div>
+            </div>
+            <button onclick="startGlobalWeaknessDrill()" class="tap-btn btn-red" style="flex-shrink:0;">
+              🎯 出一组新题特训 ▶
+            </button>
+          </div>
+        </section>
+      ` : '';
+
+      const mode = savedData.difficultyMode;
+
       return `
+        ${resumeHtml}
+        ${weakHtml}
+
         <section class="hero-card pop-in">
           <div class="hero-row">
             <div>
               <div class="pill" style="background:rgba(37,99,235,0.15);color:#2563eb;margin-bottom:8px;">当前称号：${rankTitle}</div>
-              <h2 style="margin:0 0 6px;font-size:22px;font-weight:800;">欢迎来到句子超人训练营！</h2>
-              <p style="margin:0;font-size:14px;color:#475569;">50 道上海三年级真题全变身闯关游戏！建议按 1 → 5 关顺序通关。</p>
+              <h2 style="margin:0 0 6px;font-size:21px;font-weight:800;">欢迎来到句子超人训练营！</h2>
+              <p style="margin:0;font-size:14px;color:#475569;">内置 180+ 道上海三年级同步真题与同类变式题！每次重做都能换新题，答错自动生成同类特训。</p>
             </div>
             <button onclick="openCheatSheet()" class="tap-btn btn-primary" style="flex-shrink:0;">📖 先看 30 秒秘籍</button>
           </div>
@@ -1098,14 +1379,14 @@
           <div>
             <div style="font-weight:800;font-size:15px;">🎯 选择挑战难度</div>
             <div style="font-size:13px;color:#64748b;">
-              ${difficultyMode === 'normal'
-                ? '标准练习：按顺序出题、可看提示、无限次尝试'
-                : '考场进阶：随机乱序出题、关闭提示、3 颗心 ❤️❤️❤️ 生存挑战！'}
+              ${mode === 'normal'
+                ? '标准练习：带提示按钮、不限次数，适合打基础'
+                : '考场进阶：随机乱序、关闭提示、3 颗心 ❤️❤️❤️ 生存挑战！'}
             </div>
           </div>
           <div class="mode-tabs">
-            <button onclick="setDifficulty('normal')" class="mode-tab ${difficultyMode === 'normal' ? 'active-normal' : ''}">🌱 标准练习</button>
-            <button onclick="setDifficulty('exam')" class="mode-tab ${difficultyMode === 'exam' ? 'active-exam' : ''}">🔥 考场进阶</button>
+            <button onclick="setDifficulty('normal')" class="mode-tab ${mode === 'normal' ? 'active-normal' : ''}">🌱 标准练习</button>
+            <button onclick="setDifficulty('exam')" class="mode-tab ${mode === 'exam' ? 'active-exam' : ''}">🔥 考场进阶</button>
           </div>
         </section>
 
@@ -1114,7 +1395,7 @@
             const st = savedData.stars[w.id] || 0;
             const examWin = !!savedData.examCleared[w.id];
             return `
-              <div onclick="startWorld(${w.id})" class="card world-card" style="border-color:${st > 0 ? w.accent : '#dbe4f3'};">
+              <div class="card world-card" style="border-color:${st > 0 ? w.accent : '#dbe4f3'};">
                 <div>
                   <div class="world-top">
                     <span class="pill" style="background:${w.accentBg};color:${w.accent};">${w.badge}</span>
@@ -1132,10 +1413,17 @@
                   </div>
                 </div>
                 <div class="world-foot">
-                  <span style="font-size:12px;font-weight:700;color:#64748b;">共 ${w.questions.length} 题</span>
-                  <span style="padding:7px 14px;border-radius:12px;font-size:14px;font-weight:800;color:#fff;background:${difficultyMode === 'exam' ? '#ea580c' : w.accent};">
-                    ${difficultyMode === 'exam' ? '🔥 进阶挑战 ▶' : (st > 0 ? '再玩一次 ▶' : '开始闯关 ▶')}
-                  </span>
+                  ${st > 0 ? `
+                    <button onclick="startWorld(${w.id}, false)" class="tap-btn btn-sm" style="font-size:13px;">原卷 10 题</button>
+                    <button onclick="startWorld(${w.id}, true)" class="tap-btn btn-sm" style="color:#fff;border-color:${mode === 'exam' ? '#ea580c' : w.accent};background:${mode === 'exam' ? '#ea580c' : w.accent};">
+                      ✨ 换新题闯关 ▶
+                    </button>
+                  ` : `
+                    <span style="font-size:12px;font-weight:700;color:#64748b;">原卷 10 题 + 新题池</span>
+                    <button onclick="startWorld(${w.id}, false)" class="tap-btn btn-sm" style="color:#fff;border-color:${mode === 'exam' ? '#ea580c' : w.accent};background:${mode === 'exam' ? '#ea580c' : w.accent};">
+                      开始闯关 ▶
+                    </button>
+                  `}
                 </div>
               </div>
             `;
@@ -1143,7 +1431,7 @@
         </section>
 
         <p style="text-align:center;font-size:12px;color:#64748b;margin-top:22px;">
-          💡 小贴士：在 iPad Safari 点右上角分享 ⬆️ →「添加到主屏幕」，就能像 App 一样直接点图标开玩！
+          💡 小贴士：进度与错题记录全部自动保存在本台 iPad；关掉页面下次打开会直接接着上次做到那一题！
         </p>
       `;
     }
@@ -1161,7 +1449,7 @@
               <p style="margin:0;font-size:15px;font-weight:600;">${state.feedback.msg}</p>
             </div>
             <button onclick="nextQuestion()" class="tap-btn btn-green" style="flex-shrink:0;">
-              ${state.qPos + 1 >= state.questionOrder.length ? '看战报 🏆' : '下一题 ➜'}
+              ${state.qPos + 1 >= state.questions.length ? '看战报 🏆' : '下一题 ➜'}
             </button>
           </div>
         `;
@@ -1296,7 +1584,7 @@
         ${!done ? `
           <div class="action-row">
             <button onclick="clearL3()" class="tap-btn btn-sm">🔄 重拼</button>
-            ${difficultyMode === 'normal' ? `<button onclick="showL3Hint()" class="tap-btn btn-sm">💡 提示一下</button>` : ''}
+            ${(savedData.difficultyMode === 'normal' || state.sessionType === 'drill' || state.sessionType === 'global_drill') ? `<button onclick="showL3Hint()" class="tap-btn btn-sm">💡 提示一下</button>` : ''}
             <button onclick="checkL3()" class="tap-btn btn-purple" style="padding:10px 30px;">检查答案 ✓</button>
           </div>
         ` : ''}
@@ -1420,35 +1708,49 @@
 
     function renderPlay() {
       document.getElementById('btn-home').classList.remove('hidden');
-      const w = currentWorld();
       const q = currentQuestion();
-      const pct = Math.round(((state.qPos + (state.feedback && state.feedback.ok ? 1 : 0)) / state.questionOrder.length) * 100);
-      const heartsHtml = difficultyMode === 'exam'
+      const qWorldId = q._worldId || state.worldId;
+      const wObj = WORLDS.find(x => x.id === qWorldId) || WORLDS[0];
+      const pct = Math.round(((state.qPos + (state.feedback && state.feedback.ok ? 1 : 0)) / state.questions.length) * 100);
+      const isDrill = state.sessionType === 'drill' || state.sessionType === 'global_drill';
+      const isExam = savedData.difficultyMode === 'exam' && !isDrill;
+      const heartsHtml = isExam
         ? `<span style="letter-spacing:2px;">${'❤️'.repeat(state.hearts)}${'🖤'.repeat(3 - state.hearts)}</span>`
         : '';
 
+      const tagMeta = TAG_META[q.tag];
+      const accentColor = isDrill ? '#ea580c' : (isExam ? '#ea580c' : wObj.accent);
+
       let bodyHtml = '';
-      if (w.id === 1) bodyHtml = renderLevel1(q);
-      if (w.id === 2) bodyHtml = renderLevel2(q);
-      if (w.id === 3) bodyHtml = renderLevel3(q);
-      if (w.id === 4) bodyHtml = renderLevel4(q);
-      if (w.id === 5) bodyHtml = renderLevel5(q);
+      if (qWorldId === 1) bodyHtml = renderLevel1(q);
+      if (qWorldId === 2) bodyHtml = renderLevel2(q);
+      if (qWorldId === 3) bodyHtml = renderLevel3(q);
+      if (qWorldId === 4) bodyHtml = renderLevel4(q);
+      if (qWorldId === 5) bodyHtml = renderLevel5(q);
 
       return `
+        ${state.resumedNotice ? `
+          <div class="resume-toast pop-in">
+            <span>✨ 已自动恢复上次做到一半的进度（第 ${state.qPos + 1} / ${state.questions.length} 题）</span>
+            <button onclick="state.resumedNotice=false;render()" style="border:none;background:transparent;font-weight:800;color:#047857;cursor:pointer;">知道了</button>
+          </div>
+        ` : ''}
+
         <div class="progress-header">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span>${w.emoji}</span>
-            <span>${w.title}</span>
-            ${difficultyMode === 'exam' ? '<span class="pill" style="background:#ffedd5;color:#ea580c;">🔥 进阶</span>' : ''}
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span>${isDrill ? '🎯' : wObj.emoji}</span>
+            <span>${state.sessionTitle}</span>
+            ${isDrill && tagMeta ? `<span class="pill" style="background:#ffedd5;color:#c2410c;">特训：${tagMeta.name}</span>` : ''}
+            ${isExam ? '<span class="pill" style="background:#ffedd5;color:#ea580c;">🔥 进阶</span>' : ''}
           </div>
           <div style="display:flex;align-items:center;gap:10px;">
             ${heartsHtml}
             ${state.streak >= 2 ? `<span style="color:#f59e0b;">🔥 ${state.streak} 连击</span>` : ''}
-            <span style="color:#64748b;">第 ${state.qPos + 1} / ${state.questionOrder.length} 题</span>
+            <span style="color:#64748b;">第 ${state.qPos + 1} / ${state.questions.length} 题</span>
           </div>
         </div>
         <div class="progress-track">
-          <div class="progress-fill" style="width:${pct}%;background:${difficultyMode === 'exam' ? '#ea580c' : w.accent};"></div>
+          <div class="progress-fill" style="width:${pct}%;background:${accentColor};"></div>
         </div>
 
         <section id="question-card" class="card q-card">
@@ -1460,29 +1762,38 @@
 
     function renderResult() {
       document.getElementById('btn-home').classList.remove('hidden');
-      const w = currentWorld();
-      const total = w.questions.length;
+      const total = state.questions.length;
       const ratio = state.firstTryCorrect / total;
+      const isDrill = state.sessionType === 'drill' || state.sessionType === 'global_drill';
       const stars = state.failedExam ? 0 : (ratio >= 0.9 ? 3 : ratio >= 0.7 ? 2 : 1);
-      const nextWorld = WORLDS.find(x => x.id === w.id + 1);
+      const nextWorld = (!isDrill && state.worldId) ? WORLDS.find(x => x.id === state.worldId + 1) : null;
+      const hasMistakes = state.mistakes.length > 0;
 
       return `
         <section class="card q-card pop-in" style="text-align:center;">
-          <div style="font-size:52px;margin-bottom:8px;">${state.failedExam ? '💥' : (stars === 3 ? '🏆' : stars === 2 ? '🎉' : '💪')}</div>
-          ${!state.failedExam ? `<div style="margin-bottom:10px;">${renderStars(stars, 34)}</div>` : ''}
+          <div style="font-size:52px;margin-bottom:8px;">${state.failedExam ? '💥' : (isDrill && !hasMistakes ? '🎯' : (stars === 3 ? '🏆' : stars === 2 ? '🎉' : '💪'))}</div>
+          ${!state.failedExam && !isDrill ? `<div style="margin-bottom:10px;">${renderStars(stars, 34)}</div>` : ''}
           <h2 style="margin:0 0 6px;font-size:24px;font-weight:800;">
             ${state.failedExam
               ? '3 颗心用完啦！考场挑战再来一局！'
-              : (difficultyMode === 'exam' ? '🔥 太强了！考场进阶通关！' : (stars === 3 ? '太厉害啦！满分超人！' : stars === 2 ? '闯关成功！表现真棒！' : '完成挑战！再练一次冲三星！'))}
+              : (isDrill
+                  ? (hasMistakes ? '特训完成！还有一点小漏洞，再练一组新题？' : '太棒啦！错题同类全对，彻底攻克！')
+                  : (savedData.difficultyMode === 'exam' ? '🔥 太强了！考场进阶通关！' : (stars === 3 ? '太厉害啦！满分超人！' : stars === 2 ? '闯关成功！表现真棒！' : '完成挑战！建议先做错题同类特训！')))}
           </h2>
           <p style="margin:0 0 20px;font-size:15px;color:#64748b;">
-            ${w.title} · 一次答对 <b>${state.firstTryCorrect}</b> / ${total} 题 · 最高连击 🔥 <b>${state.bestStreak}</b>
+            ${state.sessionTitle} · 一次答对 <b>${state.firstTryCorrect}</b> / ${total} 题 · 最高连击 🔥 <b>${state.bestStreak}</b>
           </p>
 
-          ${state.mistakes.length > 0 ? `
-            <div style="text-align:left;padding:18px;border-radius:18px;margin-bottom:20px;background:rgba(245,158,11,0.1);border:2px solid rgba(245,158,11,0.3);">
-              <div style="font-weight:800;font-size:16px;color:#b45309;margin-bottom:10px;">
-                📝 家长陪练本 · 需要多看两眼的题（${state.mistakes.length} 题）
+          ${hasMistakes ? `
+            <div style="text-align:left;padding:18px;border-radius:18px;margin-bottom:20px;background:rgba(245,158,11,0.1);border:2px solid rgba(245,158,11,0.35);">
+              <div style="font-weight:800;font-size:16px;color:#b45309;margin-bottom:6px;">
+                📝 家长陪练本 · 本轮错题与薄弱考点（${state.mistakes.length} 题）
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+                ${state.missedTags.map(t => {
+                  const m = TAG_META[t] || { name: t, icon: '📌', color: '#b45309' };
+                  return `<span class="pill" style="background:#fff;border:1.5px solid ${m.color};color:${m.color};">${m.icon} ${m.name}</span>`;
+                }).join('')}
               </div>
               <div style="display:flex;flex-direction:column;gap:8px;">
                 ${state.mistakes.map(m => `
@@ -1495,18 +1806,27 @@
             </div>
           ` : `
             <div style="padding:16px;border-radius:16px;margin-bottom:20px;font-weight:800;background:rgba(16,185,129,0.12);color:#059669;">
-              ✨ 全对零失误！这关知识点已经彻底拿捏！
+              ✨ 全对零失误！这组考点已经彻底拿捏！
             </div>
           `}
 
           <div class="action-row">
-            <button onclick="goHome()" class="tap-btn">🏠 返回地图</button>
-            <button onclick="startWorld(${w.id})" class="tap-btn">🔄 再玩一遍</button>
+            ${hasMistakes ? `
+              <button onclick="startMistakeDrill()" class="tap-btn btn-red" style="padding:12px 24px;">
+                🎯 ${isDrill ? '再出一组新题继续攻克' : '专攻错题同类（生成 6 道新题）'}
+              </button>
+            ` : ''}
+            ${state.worldId && !isDrill ? `
+              <button onclick="startWorld(${state.worldId}, true)" class="tap-btn btn-primary">
+                🔄 换一批新题再练
+              </button>
+            ` : ''}
             ${!state.failedExam && nextWorld ? `
-              <button onclick="startWorld(${nextWorld.id})" class="tap-btn" style="background:${nextWorld.accent};color:#fff;border-color:${nextWorld.accent};">
+              <button onclick="startWorld(${nextWorld.id}, false)" class="tap-btn" style="background:${nextWorld.accent};color:#fff;border-color:${nextWorld.accent};">
                 挑战第 ${nextWorld.id} 关 ${nextWorld.emoji} ➜
               </button>
             ` : ''}
+            <button onclick="goHome()" class="tap-btn">🏠 返回地图</button>
           </div>
         </section>
       `;
@@ -1520,7 +1840,11 @@
       else if (state.screen === 'result') root.innerHTML = renderResult();
     }
 
-    render();
+    // Boot：自动读取进度，如果上次做到一半直接续做！
+    loadSavedData();
+    if (!resumeSavedSession()) {
+      render();
+    }
   </script>
 </body>
 </html>
