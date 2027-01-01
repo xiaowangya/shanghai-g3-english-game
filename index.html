@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="句子超人" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-180.png" />
+  <link rel="icon" type="image/png" href="./icon-180.png" />
+  <title>句子超人大冒险 · 上海三年级英语闯关</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      background: #f3f7ff;
+      color: #1e293b;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: max(48px, env(safe-area-inset-bottom));
+    }
+    @media (min-width: 640px) {
+      .app-shell { padding: 24px 24px 56px; }
+    }
+
+    .hidden { display: none !important; }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .brand-group { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub { margin: 2px 0 0; font-size: 13px; color: #64748b; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Cards */
+    .card {
+      background: #ffffff;
+      border: 2px solid #dbe4f3;
+      border-radius: 22px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+    .hero-card {
+      background: linear-gradient(135deg, #e8f0ff 0%, #f1ebff 100%);
+      border: 2px solid #c7d7fe;
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.08);
+    }
+    .hero-row {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    @media (min-width: 640px) {
+      .hero-card { padding: 24px; }
+      .hero-row { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Mode Switcher */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .mode-tabs {
+      display: inline-flex;
+      gap: 8px;
+      background: #eef2ff;
+      padding: 5px;
+      border-radius: 16px;
+    }
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 9px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-tab.active-normal {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+    }
+    .mode-tab.active-exam {
+      background: #ea580c;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.35);
+    }
+
+    /* Buttons */
+    .tap-btn {
+      min-height: 52px;
+      padding: 10px 18px;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 16px;
+      border: 2px solid #dbe4f3;
+      background: #ffffff;
+      color: #1e293b;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      touch-action: manipulation;
+    }
+    .tap-btn:active { transform: scale(0.95); }
+    .tap-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-sm { min-height: 42px; padding: 6px 14px; font-size: 14px; border-radius: 13px; }
+    .btn-primary { background: #2563eb; color: #fff; border-color: #1d4ed8; box-shadow: 0 4px 0 #1d4ed8; }
+    .btn-amber { background: #f59e0b; color: #fff; border-color: #d97706; box-shadow: 0 3px 0 #d97706; }
+    .btn-green { background: #10b981; color: #fff; border-color: #059669; box-shadow: 0 4px 0 #059669; }
+    .btn-purple { background: #7c3aed; color: #fff; border-color: #6d28d9; box-shadow: 0 4px 0 #5b21b6; }
+    .btn-orange { background: #d97706; color: #fff; border-color: #b45309; box-shadow: 0 4px 0 #b45309; }
+
+    /* Grids */
+    .world-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 640px) {
+      .world-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .world-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .world-card:active { transform: scale(0.97); }
+    .world-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .world-body { display: flex; align-items: center; gap: 12px; }
+    .world-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+    .world-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+    .grid-2-fixed {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    /* Gameplay UI */
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      flex-wrap: wrap;
+    }
+    .progress-track {
+      height: 12px;
+      border-radius: 999px;
+      background: #dbe4f3;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    .q-card { padding: 22px 18px; }
+    @media (min-width: 640px) { .q-card { padding: 28px; } }
+    .center-block { text-align: center; margin-bottom: 20px; }
+    .prompt-label { font-size: 14px; font-weight: 700; color: #64748b; margin-bottom: 10px; }
+    .sentence-box {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px 22px;
+      border-radius: 18px;
+      background: #f8fbff;
+      border: 2px solid #dbe4f3;
+      font-size: 23px;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+    @media (min-width: 640px) { .sentence-box { font-size: 26px; } }
+
+    .speak-btn {
+      min-height: 40px;
+      min-width: 42px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      border: none;
+      background: rgba(37, 99, 235, 0.12);
+      font-size: 19px;
+      cursor: pointer;
+    }
+    .speak-btn:active { transform: scale(0.9); }
+
+    /* Tiles */
+    .drop-zone {
+      padding: 16px;
+      border-radius: 18px;
+      min-height: 82px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .tile-bank {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .tile-chip {
+      min-height: 52px;
+      padding: 10px 18px;
+      border-radius: 15px;
+      font-size: 19px;
+      font-weight: 700;
+      background: #ffffff;
+      color: #1e293b;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 4px 0 rgba(100, 116, 139, 0.24);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .tile-chip:active { transform: translateY(3px) scale(0.97); box-shadow: 0 1px 0 rgba(100,116,139,0.24); }
+    .tile-chip.used { opacity: 0.24; pointer-events: none; transform: scale(0.92); }
+    .tile-chip.placed { background: #2563eb; color: #fff; border-color: #1d4ed8; box-shadow: 0 4px 0 #1e40af; }
+
+    /* Suck S Button */
+    @keyframes wigglePulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.18) rotate(-8deg); }
+      75% { transform: scale(1.18) rotate(8deg); }
+    }
+    .suck-s-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ef4444;
+      color: #ffffff;
+      border: 3px solid #fecaca;
+      border-radius: 12px;
+      padding: 2px 12px;
+      margin-left: 3px;
+      font-size: 24px;
+      font-weight: 900;
+      cursor: pointer;
+      animation: wigglePulse 0.85s infinite ease-in-out;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.45);
+    }
+
+    .target-underline {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.22);
+      border-bottom: 4px solid #f59e0b;
+      font-weight: 800;
+    }
+    .covered-sticker {
+      display: inline-block;
+      padding: 2px 12px;
+      border-radius: 10px;
+      background: #f59e0b;
+      color: #ffffff;
+      font-weight: 800;
+      text-decoration: line-through;
+      opacity: 0.72;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* Feedback */
+    .feedback-ok {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 2px solid rgba(16, 185, 129, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .feedback-ok { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+    .feedback-err {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(239, 68, 68, 0.1);
+      border: 2px solid rgba(239, 68, 68, 0.38);
+    }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in { animation: popIn 0.25s ease-out; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .shake { animation: shake 0.34s ease-in-out; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.is-open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 640px;
+      max-height: 85vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 22px;
+    }
+    .cheat-block { padding: 14px 16px; border-radius: 16px; margin-bottom: 12px; font-size: 15px; }
+    .cheat-block ul { margin: 6px 0 0; padding-left: 18px; }
+    .cheat-block li { margin-bottom: 4px; }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <button id="btn-home" onclick="goHome()" class="tap-btn btn-sm hidden">🏠 地图</button>
+        <div>
+          <h1 class="brand-title"><span>🦸‍♂️</span><span>句子超人大冒险</span></h1>
+          <p class="brand-sub">上海三年级英语 · 肯定 / 否定 / 疑问句闯关</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="card" style="padding:7px 12px;border-radius:13px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:5px;">
+          <span>⭐</span><span id="total-stars">0</span><span style="color:#64748b;font-size:12px;">/ 15</span>
+        </div>
+        <button onclick="openCheatSheet()" class="tap-btn btn-sm btn-amber">📖 超人秘籍</button>
+        <button id="btn-sound" onclick="toggleSound()" class="tap-btn btn-sm" title="开关音效">🔊</button>
+      </div>
+    </header>
+
+    <main id="screen-root"></main>
+  </div>
+
+  <!-- Cheat Sheet Modal -->
+  <div id="cheat-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeCheatSheet()">
+    <div class="card modal-box pop-in">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid #e2e8f0;">
+        <h2 style="margin:0;font-size:20px;font-weight:800;">📖 句子超人秘籍卡</h2>
+        <button onclick="closeCheatSheet()" class="tap-btn btn-sm">✕ 关闭</button>
+      </div>
+
+      <div class="cheat-block" style="background:rgba(37,99,235,0.1);border:2px solid rgba(37,99,235,0.28);">
+        <div style="font-weight:800;font-size:16px;color:#2563eb;">第 1 招：先找 4 个“超人” → am / is / are / can</div>
+        <ul>
+          <li><b>变否定</b>：超人后面直接加 <b>not</b>（isn't / aren't / can't / am not）</li>
+          <li><b>变疑问</b>：把超人直接<b>拎到最前面</b>，句尾变问号！</li>
+        </ul>
+      </div>
+
+      <div class="cheat-block" style="background:rgba(239,68,68,0.09);border:2px solid rgba(239,68,68,0.28);">
+        <div style="font-weight:800;font-size:16px;color:#dc2626;">第 2 招：没有超人？请救兵 do / does！</div>
+        <ul>
+          <li>动词尾巴<b>有 s</b>（feels, wants, likes, tastes）→ 请大救兵 <b>does / doesn't</b></li>
+          <li>动词尾巴<b>没 s</b>（come, need）→ 请小救兵 <b>do / don't</b></li>
+          <li>🔥 <b>黄金口诀</b>：<b>does 是“吸 s 怪”！</b>它一出现，后面动词尾巴的 <b>s 必须吸走</b>，变回原形！（feels → feel）</li>
+        </ul>
+      </div>
+
+      <div class="cheat-block" style="background:rgba(16,185,129,0.1);border:2px solid rgba(16,185,129,0.28);">
+        <div style="font-weight:800;font-size:16px;color:#059669;">第 3 招：3 个必避陷阱</div>
+        <ul>
+          <li>📢 <b>人名 + 逗号</b>（Jane, walk... / Sam, play...）是下命令，否定永远用 <b>don't</b>！</li>
+          <li>🔄 <b>一变二</b>：变疑问句时 <b>I → you</b>，<b>my → your</b>，<b>I am → Are you</b>！</li>
+          <li>🪞 <b>照镜子回答</b>：谁开头问就用谁收尾答；答句不能写人名，必须换成 <b>he / she / it / they / there</b>！</li>
+        </ul>
+      </div>
+
+      <div class="cheat-block" style="background:rgba(245,158,11,0.11);border:2px solid rgba(245,158,11,0.32);">
+        <div style="font-weight:800;font-size:16px;color:#d97706;">第 4 招：对划线部分提问 = 疑问词 + 一般疑问句</div>
+        <div class="grid-2-fixed" style="margin-top:8px;font-size:13px;font-weight:700;">
+          <div class="card" style="padding:8px 10px;border-radius:12px;">感受/味道 → <b>How</b></div>
+          <div class="card" style="padding:8px 10px;border-radius:12px;">地点 → <b>Where</b></div>
+          <div class="card" style="padding:8px 10px;border-radius:12px;">职业/干嘛 → <b>What</b></div>
+          <div class="card" style="padding:8px 10px;border-radius:12px;">时间 → <b>When</b></div>
+          <div class="card" style="padding:8px 10px;border-radius:12px;">原因目的 → <b>Why</b></div>
+          <div class="card" style="padding:8px 10px;border-radius:12px;">数量 → <b>How many + 复数</b></div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;text-align:center;">
+        <button onclick="closeCheatSheet()" class="tap-btn btn-primary" style="width:100%;max-width:300px;">
+          我记住啦！继续闯关 🚀
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./questions.js"></script>
+  <script>
+    const WORLDS = window.WORLDS || [];
+
+    // =========================================================================
+    // AUDIO & SPEECH
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        if (type === 'correct') {
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.07);
+            gain.gain.setValueAtTime(0.16, now + i * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.25);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(now + i * 0.07); osc.stop(now + i * 0.07 + 0.26);
+          });
+        } else if (type === 'wrong') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.22);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.26);
+        } else if (type === 'suck') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.2);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.25);
+        } else if (type === 'tap') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(540, now);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.07);
+        } else if (type === 'win') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.1);
+            gain.gain.setValueAtTime(0.18, now + i * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.42);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(now + i * 0.1); osc.stop(now + i * 0.1 + 0.44);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function speakText(text) {
+      if (!soundEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = 0.88;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playTone('tap');
+    }
+
+    // =========================================================================
+    // CONFETTI
+    // =========================================================================
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#2563eb', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#ec4899'];
+      const pieces = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 140,
+        r: 5 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 5,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 10,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r, -p.r * 0.5, p.r * 2, p.r);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 130) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // =========================================================================
+    // STORAGE & STATE
+    // =========================================================================
+    const STORAGE_KEY = 'sh_g3_sentence_superhero_v2';
+    let savedData = { stars: {}, examCleared: {} };
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      savedData.stars = raw.stars || {};
+      savedData.examCleared = raw.examCleared || {};
+    } catch (e) {}
+
+    function saveProgress(worldId, stars, isExamCleared) {
+      if (!savedData.stars[worldId] || stars > savedData.stars[worldId]) {
+        savedData.stars[worldId] = stars;
+      }
+      if (isExamCleared) {
+        savedData.examCleared[worldId] = true;
+      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData)); } catch (e) {}
+      updateTotalStars();
+    }
+
+    function updateTotalStars() {
+      const total = Object.values(savedData.stars).reduce((a, b) => a + b, 0);
+      document.getElementById('total-stars').textContent = total;
+    }
+
+    function shuffleIndices(len) {
+      const arr = Array.from({ length: len }, (_, i) => i);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    let difficultyMode = 'normal'; // 'normal' | 'exam'
+
+    let state = {
+      screen: 'map',
+      worldId: null,
+      questionOrder: [],
+      qPos: 0,
+      hearts: 3,
+      failedExam: false,
+      firstTryCorrect: 0,
+      hadWrongThisQ: false,
+      streak: 0,
+      bestStreak: 0,
+      mistakes: [],
+      feedback: null,
+      l2Chosen: null,
+      l2Sucked: false,
+      l3Placed: [],
+      l3Order: [],
+      l3ShowHint: false,
+      l4Pronoun: null,
+      l4Aux: null,
+      l5Step: 1,
+      l5Wh: null,
+      l5Placed: [],
+      l5Order: []
+    };
+
+    function setDifficulty(mode) {
+      playTone('tap');
+      difficultyMode = mode;
+      render();
+    }
+
+    function openCheatSheet() {
+      playTone('tap');
+      const m = document.getElementById('cheat-modal');
+      m.classList.remove('hidden');
+      m.classList.add('is-open');
+      m.style.display = 'flex';
+    }
+    function closeCheatSheet() {
+      playTone('tap');
+      const m = document.getElementById('cheat-modal');
+      m.classList.remove('is-open');
+      m.classList.add('hidden');
+      m.style.display = 'none';
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeCheatSheet();
+    });
+
+    function goHome() {
+      playTone('tap');
+      state.screen = 'map';
+      render();
+    }
+
+    function currentWorld() {
+      return WORLDS.find(w => w.id === state.worldId);
+    }
+
+    function currentQuestion() {
+      const w = currentWorld();
+      return w.questions[state.questionOrder[state.qPos]];
+    }
+
+    function initTileShuffles(worldId, q) {
+      return {
+        l3Order: worldId === 3 ? shuffleIndices(q.tiles.length) : [],
+        l5Order: worldId === 5 ? shuffleIndices(q.restTiles.length) : []
+      };
+    }
+
+    function startWorld(worldId) {
+      playTone('tap');
+      const w = WORLDS.find(x => x.id === worldId);
+      const qOrder = difficultyMode === 'exam'
+        ? shuffleIndices(w.questions.length)
+        : Array.from({ length: w.questions.length }, (_, i) => i);
+      const firstQ = w.questions[qOrder[0]];
+      const sh = initTileShuffles(worldId, firstQ);
+
+      state = {
+        screen: 'play',
+        worldId,
+        questionOrder: qOrder,
+        qPos: 0,
+        hearts: 3,
+        failedExam: false,
+        firstTryCorrect: 0,
+        hadWrongThisQ: false,
+        streak: 0,
+        bestStreak: 0,
+        mistakes: [],
+        feedback: null,
+        l2Chosen: null,
+        l2Sucked: false,
+        l3Placed: [],
+        l3Order: sh.l3Order,
+        l3ShowHint: false,
+        l4Pronoun: null,
+        l4Aux: null,
+        l5Step: 1,
+        l5Wh: null,
+        l5Placed: [],
+        l5Order: sh.l5Order
+      };
+      render();
+    }
+
+    function nextQuestion() {
+      playTone('tap');
+      const w = currentWorld();
+      if (state.qPos + 1 >= state.questionOrder.length) {
+        const ratio = state.firstTryCorrect / w.questions.length;
+        const stars = ratio >= 0.9 ? 3 : ratio >= 0.7 ? 2 : 1;
+        saveProgress(w.id, stars, difficultyMode === 'exam');
+        state.screen = 'result';
+        render();
+        playTone('win');
+        launchConfetti();
+        return;
+      }
+      state.qPos++;
+      const q = currentQuestion();
+      const sh = initTileShuffles(w.id, q);
+      state.hadWrongThisQ = false;
+      state.feedback = null;
+      state.l2Chosen = null;
+      state.l2Sucked = false;
+      state.l3Placed = [];
+      state.l3Order = sh.l3Order;
+      state.l3ShowHint = false;
+      state.l4Pronoun = null;
+      state.l4Aux = null;
+      state.l5Step = 1;
+      state.l5Wh = null;
+      state.l5Placed = [];
+      state.l5Order = sh.l5Order;
+      render();
+    }
+
+    function markCorrect(msg, speakSentence) {
+      playTone('correct');
+      if (!state.hadWrongThisQ) {
+        state.firstTryCorrect++;
+        state.streak++;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+      } else {
+        state.streak = 0;
+      }
+      state.feedback = { ok: true, msg, speak: speakSentence };
+      render();
+      if (speakSentence) setTimeout(() => speakText(speakSentence), 260);
+    }
+
+    function markWrong(msg, recordText, correctText) {
+      playTone('wrong');
+      state.streak = 0;
+      if (!state.hadWrongThisQ) {
+        state.hadWrongThisQ = true;
+        state.mistakes.push({ prompt: recordText, answer: correctText });
+      }
+      if (difficultyMode === 'exam') {
+        state.hearts = Math.max(0, state.hearts - 1);
+        if (state.hearts === 0) {
+          state.failedExam = true;
+          state.screen = 'result';
+          render();
+          return;
+        }
+      }
+      state.feedback = { ok: false, msg };
+      render();
+      const card = document.getElementById('question-card');
+      if (card) {
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+      }
+    }
+
+    // =========================================================================
+    // LEVEL HANDLERS
+    // =========================================================================
+    function answerL1(choice) {
+      if (state.feedback && state.feedback.ok) return;
+      const q = currentQuestion();
+      if (choice === q.answer) {
+        markCorrect(q.explain, q.sentence);
+      } else {
+        let tip = '再仔细看看句子里的关键词哦！';
+        if (q.answer === 'superhero') tip = '👀 仔细找找，句子里藏着 4 大超人（am / is / are / can）中的一个！';
+        if (q.answer === 'does') tip = '👀 句子里没有 am/is/are/can，看看动作词尾巴上是不是长着小 s？';
+        if (q.answer === 'do') tip = '👀 没有超人，而且动作词尾巴上没有 s，该请哪个小救兵？';
+        if (q.answer === 'command') tip = '👀 注意看人名后面的小逗号！这是当面喊名字下命令哦！';
+        markWrong(tip, q.sentence, q.explain);
+      }
+    }
+
+    function chooseL2(opt) {
+      if (state.feedback && state.feedback.ok) return;
+      const q = currentQuestion();
+      if (opt === q.correct) {
+        if (q.suckVerb) {
+          playTone('tap');
+          state.l2Chosen = opt;
+          state.feedback = null;
+          render();
+        } else {
+          state.l2Chosen = opt;
+          markCorrect(q.explain, q.finalSentence);
+        }
+      } else {
+        let tip = '再想想：先找句子里有没有超人（am/is/are/can）！';
+        if (q.orig.includes(',')) tip = '📢 看到人名 + 逗号了吗？命令别人“别干嘛”，永远用 don\'t！';
+        else if (q.suckVerb) tip = '🔍 没有超人，而且动词尾巴带着 s，要请大救兵 doesn\'t 哦！';
+        else if (q.correct === "don't") tip = '🔍 没有超人，动词尾巴也没有 s，要请小救兵 don\'t！';
+        markWrong(tip, q.orig, q.finalSentence);
+      }
+    }
+
+    function suckTheS() {
+      const q = currentQuestion();
+      if (!q.suckVerb || state.l2Sucked) return;
+      playTone('suck');
+      state.l2Sucked = true;
+      setTimeout(() => {
+        markCorrect('太棒啦！吸 s 成功！' + q.explain, q.finalSentence);
+      }, 180);
+    }
+
+    function tapL3Tile(idx) {
+      if (state.feedback && state.feedback.ok) return;
+      if (state.l3Placed.includes(idx)) return;
+      playTone('tap');
+      state.l3Placed.push(idx);
+      state.feedback = null;
+      render();
+    }
+    function removeL3Placed(pos) {
+      if (state.feedback && state.feedback.ok) return;
+      playTone('tap');
+      state.l3Placed.splice(pos, 1);
+      state.feedback = null;
+      render();
+    }
+    function clearL3() {
+      if (state.feedback && state.feedback.ok) return;
+      playTone('tap');
+      state.l3Placed = [];
+      state.feedback = null;
+      render();
+    }
+    function showL3Hint() {
+      playTone('tap');
+      state.l3ShowHint = true;
+      render();
+    }
+    function checkL3() {
+      const q = currentQuestion();
+      const built = state.l3Placed.map(i => q.tiles[i]);
+      const targetStr = q.answer.join(' ') + '?';
+      if (built.length === q.answer.length && built.every((w, i) => w === q.answer[i])) {
+        markCorrect(q.explain, targetStr);
+      } else {
+        let tip = difficultyMode === 'exam' ? '语序或动词原形不对哦，再检查一遍！' : q.hint;
+        if (built[0] === 'Does' && built.some(t => t.endsWith('s') && t !== 'Does' && t !== 'rabbits' && t !== 'tomatoes')) {
+          tip = '⚠️ 大救兵 Does 已经出场啦！后面的动词尾巴 s 必须吸走，选原形哦！';
+        } else if (q.orig.includes('I ') && built.includes('I')) {
+          tip = '🔄 别忘了“一变二”：疑问句里 I 要变成 you 哦！';
+        } else if (q.orig.includes('my ') && built.includes('my')) {
+          tip = '🔄 别忘了“一变二”：疑问句里 my 要变成 your 哦！';
+        }
+        markWrong(tip, q.orig, targetStr);
+      }
+    }
+
+    function pickL4Pronoun(p) {
+      if (state.feedback && state.feedback.ok) return;
+      playTone('tap');
+      state.l4Pronoun = p;
+      state.feedback = null;
+      render();
+    }
+    function pickL4Aux(a) {
+      if (state.feedback && state.feedback.ok) return;
+      playTone('tap');
+      state.l4Aux = a;
+      state.feedback = null;
+      render();
+    }
+    function checkL4() {
+      const q = currentQuestion();
+      const prefix = q.mode === 'yes' ? 'Yes' : 'No';
+      const targetStr = `${prefix}, ${q.correctPronoun} ${q.correctAux}.`;
+      if (!state.l4Pronoun || !state.l4Aux) {
+        markWrong('请先把“小代词”和“结尾词”两个空都点满哦！', q.question, targetStr);
+        return;
+      }
+      if (state.l4Pronoun === q.correctPronoun && state.l4Aux === q.correctAux) {
+        markCorrect(q.explain, targetStr);
+      } else {
+        let tip = '';
+        if (state.l4Pronoun !== q.correctPronoun) {
+          if (['Tony', 'Lucy', 'Miss Xu', 'plants', 'vegetables', 'day'].includes(state.l4Pronoun)) {
+            tip = `🙅 答句不能直接写 "${state.l4Pronoun}"，必须换成小代词（he / she / it / they）！`;
+          } else if (q.correctPronoun === 'there') {
+            tip = '🪞 Is there... 提问时，照镜子答句中间要保留 there 哦！';
+          } else if (q.correctPronoun === 'I') {
+            tip = '🔄 别人问 you，你要回答“我（I）”哦！';
+          } else {
+            tip = '👀 看看问句问的是谁？选对小代词（男 he / 女 she / 物 it / 复数 they）！';
+          }
+        } else {
+          tip = q.mode === 'yes'
+            ? '🪞 照镜子！看问句最前面是哪个词，肯定回答就用谁（Are you 用 am）！'
+            : '🪞 照镜子！否定回答（No）的结尾词必须带 n\'t（not）哦！';
+        }
+        markWrong(tip, `${q.question} (${q.mode === 'yes' ? '肯定' : '否定'})`, targetStr);
+      }
+    }
+
+    function pickL5Wh(wh) {
+      if (state.l5Step !== 1) return;
+      const q = currentQuestion();
+      const fullTarget = `${q.correctWh} ${q.restAnswer.join(' ')}?`;
+      if (wh === q.correctWh) {
+        playTone('correct');
+        state.l5Wh = wh;
+        state.l5Step = 2;
+        state.feedback = null;
+        render();
+      } else {
+        let tip = '再想想划线部分说的是什么？可以点右上角“📖 超人秘籍”看疑问词表！';
+        if (q.correctWh === 'How many birds') {
+          tip = '🐦 问数量时，How many 后面要立刻跟上复数名词（How many birds）！';
+        }
+        markWrong(tip, `${q.before}[${q.underlined}]${q.after}`, fullTarget);
+      }
+    }
+    function tapL5Tile(idx) {
+      if (state.feedback && state.feedback.ok) return;
+      if (state.l5Placed.includes(idx)) return;
+      playTone('tap');
+      state.l5Placed.push(idx);
+      state.feedback = null;
+      render();
+    }
+    function removeL5Placed(pos) {
+      if (state.feedback && state.feedback.ok) return;
+      playTone('tap');
+      state.l5Placed.splice(pos, 1);
+      state.feedback = null;
+      render();
+    }
+    function clearL5() {
+      if (state.feedback && state.feedback.ok) return;
+      playTone('tap');
+      state.l5Placed = [];
+      state.feedback = null;
+      render();
+    }
+    function checkL5() {
+      const q = currentQuestion();
+      const built = state.l5Placed.map(i => q.restTiles[i]);
+      const fullTarget = `${q.correctWh} ${q.restAnswer.join(' ')}?`;
+      if (built.length === q.restAnswer.length && built.every((w, i) => w === q.restAnswer[i])) {
+        markCorrect(q.explain, fullTarget);
+      } else {
+        let tip = '记住：疑问词后面要接【一般疑问句】的顺序（超人或 do/does 放最前）！';
+        if (built.includes('feels')) tip = '⚠️ does 已经出来了，feels 要把 s 吸走变成 feel！';
+        if (built.includes('we') || built.includes('my')) tip = '🔄 别忘了“一变二”：we 变 you，my 变 your！';
+        markWrong(tip, `${q.before}[${q.underlined}]${q.after}`, fullTarget);
+      }
+    }
+
+    // =========================================================================
+    // VIEWS
+    // =========================================================================
+    function renderStars(count, sizePx = 18) {
+      return [1, 2, 3].map(n => `<span style="font-size:${sizePx}px;opacity:${n <= count ? 1 : 0.22}">⭐</span>`).join('');
+    }
+
+    function renderMap() {
+      document.getElementById('btn-home').classList.add('hidden');
+      const totalStars = Object.values(savedData.stars).reduce((a, b) => a + b, 0);
+      const rankTitle = totalStars >= 13 ? '🏆 超级英语王者' : totalStars >= 8 ? '🦸‍♂️ 句型小队长' : totalStars >= 3 ? '🌟 见习小超人' : '🐣 准备出发';
+
+      return `
+        <section class="hero-card pop-in">
+          <div class="hero-row">
+            <div>
+              <div class="pill" style="background:rgba(37,99,235,0.15);color:#2563eb;margin-bottom:8px;">当前称号：${rankTitle}</div>
+              <h2 style="margin:0 0 6px;font-size:22px;font-weight:800;">欢迎来到句子超人训练营！</h2>
+              <p style="margin:0;font-size:14px;color:#475569;">50 道上海三年级真题全变身闯关游戏！建议按 1 → 5 关顺序通关。</p>
+            </div>
+            <button onclick="openCheatSheet()" class="tap-btn btn-primary" style="flex-shrink:0;">📖 先看 30 秒秘籍</button>
+          </div>
+        </section>
+
+        <section class="card mode-bar">
+          <div>
+            <div style="font-weight:800;font-size:15px;">🎯 选择挑战难度</div>
+            <div style="font-size:13px;color:#64748b;">
+              ${difficultyMode === 'normal'
+                ? '标准练习：按顺序出题、可看提示、无限次尝试'
+                : '考场进阶：随机乱序出题、关闭提示、3 颗心 ❤️❤️❤️ 生存挑战！'}
+            </div>
+          </div>
+          <div class="mode-tabs">
+            <button onclick="setDifficulty('normal')" class="mode-tab ${difficultyMode === 'normal' ? 'active-normal' : ''}">🌱 标准练习</button>
+            <button onclick="setDifficulty('exam')" class="mode-tab ${difficultyMode === 'exam' ? 'active-exam' : ''}">🔥 考场进阶</button>
+          </div>
+        </section>
+
+        <section class="world-grid">
+          ${WORLDS.map(w => {
+            const st = savedData.stars[w.id] || 0;
+            const examWin = !!savedData.examCleared[w.id];
+            return `
+              <div onclick="startWorld(${w.id})" class="card world-card" style="border-color:${st > 0 ? w.accent : '#dbe4f3'};">
+                <div>
+                  <div class="world-top">
+                    <span class="pill" style="background:${w.accentBg};color:${w.accent};">${w.badge}</span>
+                    <div style="display:flex;align-items:center;gap:4px;">
+                      ${examWin ? '<span title="已通过考场进阶" style="font-size:16px;">🔥</span>' : ''}
+                      ${renderStars(st, 16)}
+                    </div>
+                  </div>
+                  <div class="world-body">
+                    <div class="world-icon" style="background:${w.accentBg};">${w.emoji}</div>
+                    <div>
+                      <h3 style="margin:0;font-size:18px;font-weight:800;">${w.title}</h3>
+                      <p style="margin:3px 0 0;font-size:13px;color:#64748b;">${w.subtitle}</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="world-foot">
+                  <span style="font-size:12px;font-weight:700;color:#64748b;">共 ${w.questions.length} 题</span>
+                  <span style="padding:7px 14px;border-radius:12px;font-size:14px;font-weight:800;color:#fff;background:${difficultyMode === 'exam' ? '#ea580c' : w.accent};">
+                    ${difficultyMode === 'exam' ? '🔥 进阶挑战 ▶' : (st > 0 ? '再玩一次 ▶' : '开始闯关 ▶')}
+                  </span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+
+        <p style="text-align:center;font-size:12px;color:#64748b;margin-top:22px;">
+          💡 小贴士：在 iPad Safari 点右上角分享 ⬆️ →「添加到主屏幕」，就能像 App 一样直接点图标开玩！
+        </p>
+      `;
+    }
+
+    function renderFeedbackBox() {
+      if (!state.feedback) return '';
+      if (state.feedback.ok) {
+        return `
+          <div class="feedback-ok pop-in">
+            <div>
+              <div style="font-size:18px;font-weight:800;color:#059669;display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                <span>🎉 答对啦！</span>
+                ${state.streak >= 2 ? `<span class="pill" style="background:#f59e0b;color:#fff;">🔥 ${state.streak} 连击</span>` : ''}
+              </div>
+              <p style="margin:0;font-size:15px;font-weight:600;">${state.feedback.msg}</p>
+            </div>
+            <button onclick="nextQuestion()" class="tap-btn btn-green" style="flex-shrink:0;">
+              ${state.qPos + 1 >= state.questionOrder.length ? '看战报 🏆' : '下一题 ➜'}
+            </button>
+          </div>
+        `;
+      }
+      return `
+        <div class="feedback-err pop-in">
+          <div style="font-size:16px;font-weight:800;color:#dc2626;margin-bottom:4px;">🤔 差一点点，再试一次！</div>
+          <p style="margin:0;font-size:15px;">${state.feedback.msg}</p>
+        </div>
+      `;
+    }
+
+    function renderLevel1(q) {
+      const done = state.feedback && state.feedback.ok;
+      const displaySentence = done
+        ? q.sentence.replace(q.highlight, `<span style="padding:2px 8px;border-radius:8px;background:#2563eb;color:#fff;">${q.highlight}</span>`)
+        : q.sentence;
+
+      const choices = [
+        { id: 'superhero', icon: '🦸', title: '找到超人！', desc: '句子里有 am / is / are / can', bg: 'rgba(37,99,235,0.1)', border: '#2563eb', color: '#1d4ed8' },
+        { id: 'does', icon: '🧲', title: '请大救兵 does', desc: '没超人，动词尾巴有 s（吸 s 怪）', bg: 'rgba(220,38,38,0.1)', border: '#dc2626', color: '#b91c1c' },
+        { id: 'do', icon: '🛟', title: '请小救兵 do', desc: '没超人，动词尾巴没 s', bg: 'rgba(124,58,237,0.1)', border: '#7c3aed', color: '#6d28d9' },
+        { id: 'command', icon: '📢', title: '逗号命令句', desc: '人名 + 逗号，否定永远用 don\'t', bg: 'rgba(217,119,6,0.12)', border: '#d97706', color: '#b45309' }
+      ];
+
+      return `
+        <div class="center-block">
+          <div class="prompt-label">看看下面这句话，它属于哪一类？</div>
+          <div class="sentence-box">
+            <span>${displaySentence}</span>
+            <button onclick="speakText('${q.sentence.replace(/'/g, "\\'")}')" class="speak-btn" title="朗读">🔊</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          ${choices.map(c => `
+            <button onclick="answerL1('${c.id}')" ${done ? 'disabled' : ''} class="tap-btn" style="justify-content:flex-start;text-align:left;padding:16px;min-height:76px;background:${c.bg};border-color:${c.border};">
+              <span style="font-size:28px;flex-shrink:0;">${c.icon}</span>
+              <div>
+                <div style="font-size:17px;font-weight:800;color:${c.color};">${c.title}</div>
+                <div style="font-size:13px;color:#475569;font-weight:600;">${c.desc}</div>
+              </div>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderLevel2(q) {
+      const done = state.feedback && state.feedback.ok;
+      const needSuck = q.suckVerb && state.l2Chosen === q.correct && !state.l2Sucked;
+
+      let verbHtml = '';
+      if (q.suckVerb) {
+        if (needSuck) {
+          verbHtml = `<span>${q.suckVerb.base}</span><button onclick="suckTheS()" class="suck-s-btn" title="点我吸走 s！">${q.suckVerb.suffix}</button>`;
+        } else if (state.l2Sucked) {
+          verbHtml = `<span style="padding:2px 8px;border-radius:8px;background:rgba(16,185,129,0.18);color:#059669;">${q.suckVerb.base}</span>`;
+        } else {
+          verbHtml = `<span>${q.suckVerb.base}<span style="color:#ef4444;">${q.suckVerb.suffix}</span></span>`;
+        }
+      }
+
+      const slotHtml = state.l2Chosen
+        ? `<span style="display:inline-block;padding:3px 14px;border-radius:12px;background:#2563eb;color:#fff;margin:0 4px;">${state.l2Chosen}</span>`
+        : `<span style="display:inline-block;padding:3px 20px;border-radius:12px;background:rgba(37,99,235,0.12);border:2px dashed #2563eb;color:#2563eb;margin:0 4px;">?</span>`;
+
+      return `
+        <div class="center-block">
+          <div class="prompt-label">把下面这句话改成【否定句】：</div>
+          <div style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:#f1f5f9;color:#475569;font-weight:700;font-size:15px;margin-bottom:14px;">
+            <span>原句：${q.orig}</span>
+            <button onclick="speakText('${q.orig.replace(/'/g, "\\'")}')" style="border:none;background:transparent;font-size:18px;cursor:pointer;">🔊</button>
+          </div>
+          <div class="sentence-box" style="display:block;width:100%;">
+            ${q.before} ${slotHtml} ${verbHtml} ${q.after}
+          </div>
+        </div>
+
+        ${needSuck ? `
+          <div class="pop-in" style="padding:18px;border-radius:18px;text-align:center;background:rgba(239,68,68,0.12);border:2px solid #ef4444;">
+            <div style="font-size:19px;font-weight:800;color:#dc2626;margin-bottom:6px;">🧲 警报！大救兵 doesn't 出现啦！</div>
+            <p style="margin:0;font-size:15px;font-weight:700;">快用手点上面闪烁的红色 <span style="padding:2px 8px;border-radius:6px;background:#ef4444;color:#fff;">s</span>，把它吸走变回原形！</p>
+          </div>
+        ` : `
+          <div class="grid-4">
+            ${q.options.map(opt => `
+              <button onclick="chooseL2('${opt.replace(/'/g, "\\'")}')" ${done ? 'disabled' : ''} class="tap-btn" style="font-size:20px;min-height:62px;border-color:${state.l2Chosen === opt ? '#2563eb' : '#cbd5e1'};">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    function renderLevel3(q) {
+      const done = state.feedback && state.feedback.ok;
+      return `
+        <div class="center-block">
+          <div class="prompt-label">把下面这句话改成【一般疑问句】（按顺序点积木）：</div>
+          <div class="sentence-box">
+            <span>${q.orig}</span>
+            <button onclick="speakText('${q.orig.replace(/'/g, "\\'")}')" class="speak-btn">🔊</button>
+          </div>
+        </div>
+
+        <div class="drop-zone" style="background:rgba(124,58,237,0.07);border:2px dashed rgba(124,58,237,0.45);">
+          ${state.l3Placed.length === 0
+            ? `<span style="font-size:15px;color:#64748b;font-weight:700;">👇 点下面的单词积木，把它们拼到这里...</span>`
+            : state.l3Placed.map((tileIdx, pos) => `
+                <button onclick="removeL3Placed(${pos})" class="tile-chip placed pop-in">${q.tiles[tileIdx]}</button>
+              `).join('')
+          }
+          <span style="font-size:26px;font-weight:900;margin-left:auto;color:#7c3aed;">?</span>
+        </div>
+
+        <div class="tile-bank">
+          ${state.l3Order.map(idx => `
+            <button onclick="tapL3Tile(${idx})" class="tile-chip ${state.l3Placed.includes(idx) ? 'used' : ''}" ${done ? 'disabled' : ''}>
+              ${q.tiles[idx]}
+            </button>
+          `).join('')}
+        </div>
+
+        ${state.l3ShowHint && !done ? `
+          <div style="margin-bottom:14px;padding:12px;border-radius:14px;font-size:14px;font-weight:700;text-align:center;background:rgba(245,158,11,0.15);color:#b45309;">
+            💡 小提示：${q.hint}
+          </div>
+        ` : ''}
+
+        ${!done ? `
+          <div class="action-row">
+            <button onclick="clearL3()" class="tap-btn btn-sm">🔄 重拼</button>
+            ${difficultyMode === 'normal' ? `<button onclick="showL3Hint()" class="tap-btn btn-sm">💡 提示一下</button>` : ''}
+            <button onclick="checkL3()" class="tap-btn btn-purple" style="padding:10px 30px;">检查答案 ✓</button>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function renderLevel4(q) {
+      const done = state.feedback && state.feedback.ok;
+      const isYes = q.mode === 'yes';
+      const prefix = isYes ? 'Yes,' : 'No,';
+
+      return `
+        <div class="center-block">
+          <div class="pill" style="background:${isYes ? '#10b981' : '#ef4444'};color:#fff;font-size:14px;padding:6px 16px;margin-bottom:12px;">
+            ${isYes ? '👍 请做【肯定回答】' : '👎 请做【否定回答】'}
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:16px;">
+            <span style="font-size:24px;font-weight:800;">${q.question}</span>
+            <button onclick="speakText('${q.question.replace(/'/g, "\\'")}')" class="speak-btn">🔊</button>
+          </div>
+
+          <div class="sentence-box">
+            <span style="color:${isYes ? '#059669' : '#dc2626'};">${prefix}</span>
+            <span style="padding:4px 16px;border-radius:12px;background:${state.l4Pronoun ? '#2563eb' : 'rgba(37,99,235,0.12)'};color:${state.l4Pronoun ? '#fff' : '#2563eb'};border:2px dashed #2563eb;">
+              ${state.l4Pronoun || '小代词'}
+            </span>
+            <span style="padding:4px 16px;border-radius:12px;background:${state.l4Aux ? '#059669' : 'rgba(5,150,105,0.12)'};color:${state.l4Aux ? '#fff' : '#059669'};border:2px dashed #059669;">
+              ${state.l4Aux || '结尾词'}
+            </span>
+            <span>.</span>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div style="padding:16px;border-radius:18px;background:rgba(37,99,235,0.07);border:2px solid rgba(37,99,235,0.2);">
+            <div style="font-size:14px;font-weight:800;color:#2563eb;margin-bottom:10px;">第 1 步：选中间的小代词</div>
+            <div class="grid-2-fixed">
+              ${q.pronounOptions.map(p => `
+                <button onclick="pickL4Pronoun('${p}')" ${done ? 'disabled' : ''} class="tap-btn" style="font-size:18px;background:${state.l4Pronoun === p ? '#2563eb' : '#fff'};color:${state.l4Pronoun === p ? '#fff' : '#1e293b'};border-color:${state.l4Pronoun === p ? '#1d4ed8' : '#cbd5e1'};">
+                  ${p}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div style="padding:16px;border-radius:18px;background:rgba(5,150,105,0.07);border:2px solid rgba(5,150,105,0.2);">
+            <div style="font-size:14px;font-weight:800;color:#059669;margin-bottom:10px;">第 2 步：选照镜子结尾词</div>
+            <div class="grid-2-fixed">
+              ${q.auxOptions.map(a => `
+                <button onclick="pickL4Aux('${a.replace(/'/g, "\\'")}')" ${done ? 'disabled' : ''} class="tap-btn" style="font-size:18px;background:${state.l4Aux === a ? '#059669' : '#fff'};color:${state.l4Aux === a ? '#fff' : '#1e293b'};border-color:${state.l4Aux === a ? '#047857' : '#cbd5e1'};">
+                  ${a}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        ${!done ? `
+          <div class="action-row">
+            <button onclick="checkL4()" class="tap-btn btn-green" style="padding:12px 36px;">检查答案 ✓</button>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function renderLevel5(q) {
+      const done = state.feedback && state.feedback.ok;
+      const origPlain = `${q.before}${q.underlined}${q.after}`;
+      const underlinedHtml = state.l5Step === 1
+        ? `<span class="target-underline">${q.underlined}</span>`
+        : `<span class="covered-sticker">${q.underlined}</span>`;
+
+      return `
+        <div class="center-block">
+          <div class="prompt-label">
+            ${state.l5Step === 1 ? '第 1 步（一换）：划线部分用哪个疑问词替换？' : '第 2 步（二变+三删）：把没划线的部分拼成一般疑问句！'}
+          </div>
+          <div class="sentence-box">
+            <span>${q.before}${underlinedHtml}${q.after}</span>
+            <button onclick="speakText('${origPlain.replace(/'/g, "\\'")}')" class="speak-btn">🔊</button>
+          </div>
+        </div>
+
+        ${state.l5Step === 1 ? `
+          <div class="grid-2-fixed" style="max-width:560px;margin:0 auto;">
+            ${q.whOptions.map(wh => `
+              <button onclick="pickL5Wh('${wh.replace(/'/g, "\\'")}')" class="tap-btn" style="font-size:20px;min-height:64px;border-color:rgba(217,119,6,0.5);">
+                ${wh}
+              </button>
+            `).join('')}
+          </div>
+        ` : `
+          <div class="drop-zone" style="background:rgba(217,119,6,0.08);border:2px dashed rgba(217,119,6,0.5);">
+            <span class="tile-chip" style="background:#f59e0b;color:#fff;border-color:#d97706;box-shadow:0 4px 0 #b45309;cursor:default;">${state.l5Wh}</span>
+            ${state.l5Placed.length === 0
+              ? `<span style="font-size:15px;color:#64748b;font-weight:700;">👇 接着点下面积木，拼出一般疑问句...</span>`
+              : state.l5Placed.map((tileIdx, pos) => `
+                  <button onclick="removeL5Placed(${pos})" class="tile-chip placed pop-in">${q.restTiles[tileIdx]}</button>
+                `).join('')
+            }
+            <span style="font-size:26px;font-weight:900;margin-left:auto;color:#d97706;">?</span>
+          </div>
+
+          <div class="tile-bank">
+            ${state.l5Order.map(idx => `
+              <button onclick="tapL5Tile(${idx})" class="tile-chip ${state.l5Placed.includes(idx) ? 'used' : ''}" ${done ? 'disabled' : ''}>
+                ${q.restTiles[idx]}
+              </button>
+            `).join('')}
+          </div>
+
+          ${!done ? `
+            <div class="action-row">
+              <button onclick="clearL5()" class="tap-btn btn-sm">🔄 重拼</button>
+              <button onclick="checkL5()" class="tap-btn btn-orange" style="padding:10px 30px;">发射攻击 ✓</button>
+            </div>
+          ` : ''}
+        `}
+      `;
+    }
+
+    function renderPlay() {
+      document.getElementById('btn-home').classList.remove('hidden');
+      const w = currentWorld();
+      const q = currentQuestion();
+      const pct = Math.round(((state.qPos + (state.feedback && state.feedback.ok ? 1 : 0)) / state.questionOrder.length) * 100);
+      const heartsHtml = difficultyMode === 'exam'
+        ? `<span style="letter-spacing:2px;">${'❤️'.repeat(state.hearts)}${'🖤'.repeat(3 - state.hearts)}</span>`
+        : '';
+
+      let bodyHtml = '';
+      if (w.id === 1) bodyHtml = renderLevel1(q);
+      if (w.id === 2) bodyHtml = renderLevel2(q);
+      if (w.id === 3) bodyHtml = renderLevel3(q);
+      if (w.id === 4) bodyHtml = renderLevel4(q);
+      if (w.id === 5) bodyHtml = renderLevel5(q);
+
+      return `
+        <div class="progress-header">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span>${w.emoji}</span>
+            <span>${w.title}</span>
+            ${difficultyMode === 'exam' ? '<span class="pill" style="background:#ffedd5;color:#ea580c;">🔥 进阶</span>' : ''}
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            ${heartsHtml}
+            ${state.streak >= 2 ? `<span style="color:#f59e0b;">🔥 ${state.streak} 连击</span>` : ''}
+            <span style="color:#64748b;">第 ${state.qPos + 1} / ${state.questionOrder.length} 题</span>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${pct}%;background:${difficultyMode === 'exam' ? '#ea580c' : w.accent};"></div>
+        </div>
+
+        <section id="question-card" class="card q-card">
+          ${bodyHtml}
+          ${renderFeedbackBox()}
+        </section>
+      `;
+    }
+
+    function renderResult() {
+      document.getElementById('btn-home').classList.remove('hidden');
+      const w = currentWorld();
+      const total = w.questions.length;
+      const ratio = state.firstTryCorrect / total;
+      const stars = state.failedExam ? 0 : (ratio >= 0.9 ? 3 : ratio >= 0.7 ? 2 : 1);
+      const nextWorld = WORLDS.find(x => x.id === w.id + 1);
+
+      return `
+        <section class="card q-card pop-in" style="text-align:center;">
+          <div style="font-size:52px;margin-bottom:8px;">${state.failedExam ? '💥' : (stars === 3 ? '🏆' : stars === 2 ? '🎉' : '💪')}</div>
+          ${!state.failedExam ? `<div style="margin-bottom:10px;">${renderStars(stars, 34)}</div>` : ''}
+          <h2 style="margin:0 0 6px;font-size:24px;font-weight:800;">
+            ${state.failedExam
+              ? '3 颗心用完啦！考场挑战再来一局！'
+              : (difficultyMode === 'exam' ? '🔥 太强了！考场进阶通关！' : (stars === 3 ? '太厉害啦！满分超人！' : stars === 2 ? '闯关成功！表现真棒！' : '完成挑战！再练一次冲三星！'))}
+          </h2>
+          <p style="margin:0 0 20px;font-size:15px;color:#64748b;">
+            ${w.title} · 一次答对 <b>${state.firstTryCorrect}</b> / ${total} 题 · 最高连击 🔥 <b>${state.bestStreak}</b>
+          </p>
+
+          ${state.mistakes.length > 0 ? `
+            <div style="text-align:left;padding:18px;border-radius:18px;margin-bottom:20px;background:rgba(245,158,11,0.1);border:2px solid rgba(245,158,11,0.3);">
+              <div style="font-weight:800;font-size:16px;color:#b45309;margin-bottom:10px;">
+                📝 家长陪练本 · 需要多看两眼的题（${state.mistakes.length} 题）
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                ${state.mistakes.map(m => `
+                  <div class="card" style="padding:12px 14px;border-radius:14px;">
+                    <div style="font-size:13px;color:#64748b;">${m.prompt}</div>
+                    <div style="font-size:15px;font-weight:800;color:#059669;margin-top:3px;">✅ ${m.answer}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : `
+            <div style="padding:16px;border-radius:16px;margin-bottom:20px;font-weight:800;background:rgba(16,185,129,0.12);color:#059669;">
+              ✨ 全对零失误！这关知识点已经彻底拿捏！
+            </div>
+          `}
+
+          <div class="action-row">
+            <button onclick="goHome()" class="tap-btn">🏠 返回地图</button>
+            <button onclick="startWorld(${w.id})" class="tap-btn">🔄 再玩一遍</button>
+            ${!state.failedExam && nextWorld ? `
+              <button onclick="startWorld(${nextWorld.id})" class="tap-btn" style="background:${nextWorld.accent};color:#fff;border-color:${nextWorld.accent};">
+                挑战第 ${nextWorld.id} 关 ${nextWorld.emoji} ➜
+              </button>
+            ` : ''}
+          </div>
+        </section>
+      `;
+    }
+
+    function render() {
+      updateTotalStars();
+      const root = document.getElementById('screen-root');
+      if (state.screen === 'map') root.innerHTML = renderMap();
+      else if (state.screen === 'play') root.innerHTML = renderPlay();
+      else if (state.screen === 'result') root.innerHTML = renderResult();
+    }
+
+    render();
+  </script>
+</body>
+</html>
