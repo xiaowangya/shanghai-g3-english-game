@@ -314,7 +314,460 @@ window.VARIANT_BANK = {
 };
 
 // =========================================================================
-// 智能出题引擎：按错题考点抽全新同类题 / 换新题重做（自动避开刚做过的题）
+// 错题特训专属增强题库：A/B/C 单项选择题 (qType: 'mc') + 手打键盘填空题 (qType: 'fill')
+// 正常 5 关闯关保持原样，进入「错题同类特训」或「专属错题特训营」时自动优先混合出题！
+// =========================================================================
+window.MISTAKE_DRILL_BANK = [
+  // ---------- 1. rescue_does (大救兵 does/doesn't 吸 s 怪 — 最高频易错点！) ----------
+  {
+    id: 'md_mc_ds1', qType: 'mc', tag: 'rescue_does',
+    prompt: '选出正确的【否定句】：',
+    sentence: 'Tony ______ tired today.',
+    options: ["A. doesn't feel", "B. doesn't feels", "C. isn't feel"],
+    correctIndex: 0,
+    speak: "Tony doesn't feel tired today.",
+    explain: '没有超人，feels 有 s 请 doesn\'t，并把 s 吸走变原形 feel！'
+  },
+  {
+    id: 'md_mc_ds2', qType: 'mc', tag: 'rescue_does',
+    prompt: '选出正确的【一般疑问句】：',
+    sentence: '______ Lucy ______ rabbits?',
+    options: ['A. Does; likes', 'B. Do; like', 'C. Does; like'],
+    correctIndex: 2,
+    speak: 'Does Lucy like rabbits?',
+    explain: 'Lucy 是单数第三人称，用 Does 开头，后面动词必须打回原形 like！'
+  },
+  {
+    id: 'md_mc_ds3', qType: 'mc', tag: 'rescue_does',
+    prompt: '选出最恰当的答案：',
+    sentence: 'The soup ______ salty. I like it.',
+    options: ["A. isn't taste", "B. doesn't taste", "C. don't taste"],
+    correctIndex: 1,
+    speak: "The soup doesn't taste salty.",
+    explain: 'taste 不是 4 大超人，the soup 是不可数单数，否定用 doesn\'t taste！'
+  },
+  {
+    id: 'md_mc_ds4', qType: 'mc', tag: 'rescue_does',
+    prompt: '选出正确的【一般疑问句】：',
+    sentence: '______ Grandpa ______ tomatoes in the garden?',
+    options: ['A. Does; grow', 'B. Does; grows', 'C. Is; grow'],
+    correctIndex: 0,
+    speak: 'Does Grandpa grow tomatoes in the garden?',
+    explain: 'Does 是吸 s 怪，后面动词 grows 要脱掉 s 变成原形 grow！'
+  },
+  {
+    id: 'md_fl_ds1', qType: 'fill', tag: 'rescue_does',
+    instruction: '把原句改成【否定句】（键盘填入缺少的词）：',
+    orig: 'Sam wants to be a pilot.',
+    segments: ['Sam ', { answers: ["doesn't", "does not"], hint: "doesn't" }, ' ', { answers: ['want'], hint: 'want' }, ' to be a pilot.'],
+    speak: "Sam doesn't want to be a pilot.",
+    explain: '没有超人，wants 有 s，填 doesn\'t 并把 wants 吸走 s 变原形 want！'
+  },
+  {
+    id: 'md_fl_ds2', qType: 'fill', tag: 'rescue_does',
+    instruction: '把原句改成【一般疑问句】（填入缺少的词）：',
+    orig: 'Alice feels excited today.',
+    segments: [{ answers: ['Does'], hint: 'Does' }, ' Alice ', { answers: ['feel'], hint: 'feel' }, ' excited today?'],
+    speak: 'Does Alice feel excited today?',
+    explain: 'feels 有 s，句首填 Does，后面吸走 s 填原形 feel！'
+  },
+  {
+    id: 'md_fl_ds3', qType: 'fill', tag: 'rescue_does',
+    instruction: '把原句改成【否定句】（填入缺少的词）：',
+    orig: 'The pizza tastes good.',
+    segments: ['The pizza ', { answers: ["doesn't", "does not"], hint: "doesn't" }, ' ', { answers: ['taste'], hint: 'taste' }, ' good.'],
+    speak: "The pizza doesn't taste good.",
+    explain: 'tastes 不是超人且有 s，填 doesn\'t taste！'
+  },
+  {
+    id: 'md_fl_ds4', qType: 'fill', tag: 'rescue_does',
+    instruction: '把原句改成【一般疑问句】（填入缺少的词）：',
+    orig: 'Ben waters the plants every day.',
+    segments: [{ answers: ['Does'], hint: 'Does' }, ' Ben ', { answers: ['water'], hint: 'water' }, ' the plants every day?'],
+    speak: 'Does Ben water the plants every day?',
+    explain: 'waters 有 s，句首请 Does，吸走 s 填原形 water！'
+  },
+
+  // ---------- 2. command_comma (人名 + 逗号命令句 don't — 经典陷阱！) ----------
+  {
+    id: 'md_mc_cmd1', qType: 'mc', tag: 'command_comma',
+    prompt: '选出正确的【否定命令句】：',
+    sentence: 'Jane, ______ along Happy Road.',
+    options: ["A. doesn't walk", "B. don't walk", "C. not walk"],
+    correctIndex: 1,
+    speak: "Jane, don't walk along Happy Road.",
+    explain: '人名 Jane 后面带逗号是在当面下命令！否定永远用 don\'t + 动词原形！'
+  },
+  {
+    id: 'md_mc_cmd2', qType: 'mc', tag: 'command_comma',
+    prompt: '选出正确的【否定命令句】：',
+    sentence: 'Sam, ______ football in the street.',
+    options: ["A. don't play", "B. doesn't play", "C. isn't play"],
+    correctIndex: 0,
+    speak: "Sam, don't play football in the street.",
+    explain: '看到“人名 + 逗号”别被单数骗了，这是命令别人别做某事，永远用 don\'t！'
+  },
+  {
+    id: 'md_mc_cmd3', qType: 'mc', tag: 'command_comma',
+    prompt: '选出正确的【否定命令句】：',
+    sentence: 'Ben, ______ in the library.',
+    options: ["A. doesn't run", "B. can't runs", "C. don't run"],
+    correctIndex: 2,
+    speak: "Ben, don't run in the library.",
+    explain: '人名 Ben + 逗号 = 命令句，否定直接用 don\'t run！'
+  },
+  {
+    id: 'md_fl_cmd1', qType: 'fill', tag: 'command_comma',
+    instruction: '把下面命令句改成【否定句】：',
+    orig: 'Alice, open the window.',
+    segments: ['Alice, ', { answers: ["don't", "do not"], hint: "don't" }, ' open the window.'],
+    speak: "Alice, don't open the window.",
+    explain: '人名 + 逗号是命令句，否定永远填 don\'t！'
+  },
+  {
+    id: 'md_fl_cmd2', qType: 'fill', tag: 'command_comma',
+    instruction: '把下面命令句改成【否定句】：',
+    orig: 'Danny, draw on the desk.',
+    segments: ['Danny, ', { answers: ["don't", "do not"], hint: "don't" }, ' draw on the desk.'],
+    speak: "Danny, don't draw on the desk.",
+    explain: '喊 Danny 别在桌上画画，命令句否定只填 don\'t！'
+  },
+  {
+    id: 'md_fl_cmd3', qType: 'fill', tag: 'command_comma',
+    instruction: '把下面命令句改成【否定句】：',
+    orig: 'Kitty, touch the hot soup.',
+    segments: ['Kitty, ', { answers: ["don't", "do not"], hint: "don't" }, ' touch the hot soup.'],
+    speak: "Kitty, don't touch the hot soup.",
+    explain: 'Kitty + 逗号是当面提醒，否定填 don\'t！'
+  },
+
+  // ---------- 3. rescue_do (小救兵 do / don't) ----------
+  {
+    id: 'md_mc_do1', qType: 'mc', tag: 'rescue_do',
+    prompt: '选出最恰当的答案：',
+    sentence: '______ water drops ______ from the sea?',
+    options: ['A. Does; come', 'B. Do; comes', 'C. Do; come'],
+    correctIndex: 2,
+    speak: 'Do water drops come from the sea?',
+    explain: 'water drops 是复数，动词 come 没 s，用 Do + 原形 come！'
+  },
+  {
+    id: 'md_mc_do2', qType: 'mc', tag: 'rescue_do',
+    prompt: '选出正确的【否定句】：',
+    sentence: 'The biscuits ______ salty.',
+    options: ["A. aren't taste", "B. don't taste", "C. doesn't taste"],
+    correctIndex: 1,
+    speak: "The biscuits don't taste salty.",
+    explain: 'biscuits 是复数，taste 没尾巴 s，否定请小救兵 don\'t！'
+  },
+  {
+    id: 'md_fl_do1', qType: 'fill', tag: 'rescue_do',
+    instruction: '把原句改成【否定句】：',
+    orig: 'Water drops come from the sea.',
+    segments: ['Water drops ', { answers: ["don't", "do not"], hint: "don't" }, ' come from the sea.'],
+    speak: "Water drops don't come from the sea.",
+    explain: '没有超人，come 没尾巴 s，填 don\'t！'
+  },
+  {
+    id: 'md_fl_do2', qType: 'fill', tag: 'rescue_do',
+    instruction: '把原句改成【一般疑问句】：',
+    orig: 'Plants need water.',
+    segments: [{ answers: ['Do'], hint: 'Do' }, ' plants ', { answers: ['need'], hint: 'need' }, ' water?'],
+    speak: 'Do plants need water?',
+    explain: '没有超人，need 没尾巴 s，句首请 Do，动词保持原形 need！'
+  },
+
+  // ---------- 4. superhero_be (超人 am / is / are) ----------
+  {
+    id: 'md_mc_be1', qType: 'mc', tag: 'superhero_be',
+    prompt: '选出正确的【否定句】：',
+    sentence: 'My grandma ______ in the garden.',
+    options: ["A. doesn't", "B. isn't", "C. aren't"],
+    correctIndex: 1,
+    speak: "My grandma isn't in the garden.",
+    explain: '有超人 is，变否定直接在超人后面加 not → isn\'t！'
+  },
+  {
+    id: 'md_mc_be2', qType: 'mc', tag: 'superhero_be',
+    prompt: '选出正确的【一般疑问句】：',
+    sentence: '______ they sunflowers?',
+    options: ['A. Do', 'B. Is', 'C. Are'],
+    correctIndex: 2,
+    speak: 'Are they sunflowers?',
+    explain: '原句 They are sunflowers. 里有超人 are，直接把 Are 拎到最前面！'
+  },
+  {
+    id: 'md_fl_be1', qType: 'fill', tag: 'superhero_be',
+    instruction: '把原句改成【否定句】：',
+    orig: 'They are vegetables.',
+    segments: ['They ', { answers: ["aren't", "are not"], hint: "aren't" }, ' vegetables.'],
+    speak: "They aren't vegetables.",
+    explain: '超人 are 后面直接加 not → aren\'t（或 are not）！'
+  },
+  {
+    id: 'md_fl_be2', qType: 'fill', tag: 'superhero_be',
+    instruction: '把原句改成【一般疑问句】：',
+    orig: 'He is an engineer.',
+    segments: [{ answers: ['Is'], hint: 'Is' }, ' he an engineer?'],
+    speak: 'Is he an engineer?',
+    explain: '把超人 is 拎到最前面大写 → Is！'
+  },
+
+  // ---------- 5. superhero_there (There is / are) ----------
+  {
+    id: 'md_mc_th1', qType: 'mc', tag: 'superhero_there',
+    prompt: '选出最恰当的答案（注意 There be 就近原则）：',
+    sentence: 'There ______ a hot dog and two cakes on the table.',
+    options: ['A. is', 'B. are', 'C. am'],
+    correctIndex: 0,
+    speak: 'There is a hot dog and two cakes on the table.',
+    explain: 'There be 句型看离它最近的那个词！a hot dog 是单数，所以用 is！'
+  },
+  {
+    id: 'md_mc_th2', qType: 'mc', tag: 'superhero_there',
+    prompt: '选出最恰当的答案：',
+    sentence: '______ there a library near your school?',
+    options: ['A. Do', 'B. Are', 'C. Is'],
+    correctIndex: 2,
+    speak: 'Is there a library near your school?',
+    explain: 'a library 是单数，把超人 Is 拎到 there 前面！'
+  },
+  {
+    id: 'md_fl_th1', qType: 'fill', tag: 'superhero_there',
+    instruction: '把原句改成【否定句】：',
+    orig: 'There is a cake on the table.',
+    segments: ['There ', { answers: ["isn't", "is not"], hint: "isn't" }, ' a cake on the table.'],
+    speak: "There isn't a cake on the table.",
+    explain: 'There is 变否定直接填 isn\'t（或 is not）！'
+  },
+  {
+    id: 'md_fl_th2', qType: 'fill', tag: 'superhero_there',
+    instruction: '把原句改成【一般疑问句】：',
+    orig: 'There are six birds in the tree.',
+    segments: [{ answers: ['Are'], hint: 'Are' }, ' ', { answers: ['there'], hint: 'there' }, ' six birds in the tree?'],
+    speak: 'Are there six birds in the tree?',
+    explain: '把超人 Are 拎到 there 前面 → Are there！'
+  },
+
+  // ---------- 6. superhero_can (超人 can) ----------
+  {
+    id: 'md_mc_can1', qType: 'mc', tag: 'superhero_can',
+    prompt: '选出正确的【否定句】：',
+    sentence: 'Kitty ______ ride a bike.',
+    options: ["A. doesn't can", "B. can't", "C. isn't can"],
+    correctIndex: 1,
+    speak: "Kitty can't ride a bike.",
+    explain: 'can 本身就是超人，自己变 can\'t，绝对不能再请 doesn\'t 或 isn\'t！'
+  },
+  {
+    id: 'md_mc_can2', qType: 'mc', tag: 'superhero_can',
+    prompt: '选出正确的【一般疑问句】：',
+    sentence: '______ Ben swim fast?',
+    options: ['A. Does', 'B. Is', 'C. Can'],
+    correctIndex: 2,
+    speak: 'Can Ben swim fast?',
+    explain: '原句 Ben can swim fast. 有超人 can，直接把 Can 拎到句首！'
+  },
+  {
+    id: 'md_fl_can1', qType: 'fill', tag: 'superhero_can',
+    instruction: '把原句改成【否定句】：',
+    orig: 'I can use a computer.',
+    segments: ['I ', { answers: ["can't", "cannot", "can not"], hint: "can't" }, ' use a computer.'],
+    speak: "I can't use a computer.",
+    explain: '有超人 can，变否定直接填 can\'t！'
+  },
+  {
+    id: 'md_fl_can2', qType: 'fill', tag: 'superhero_can',
+    instruction: '把原句改成【一般疑问句】：',
+    orig: 'I can speak English well.',
+    segments: [{ answers: ['Can'], hint: 'Can' }, ' ', { answers: ['you'], hint: 'you' }, ' speak English well?'],
+    speak: 'Can you speak English well?',
+    explain: '超人 Can 放最前，同时记住“一变二”：I 变成 you！'
+  },
+
+  // ---------- 7. swap_i_you (一变二 I/my -> you/your, I am -> Are you) ----------
+  {
+    id: 'md_mc_sw1', qType: 'mc', tag: 'swap_i_you',
+    prompt: '把 I am excited. 改成【一般疑问句】，选哪一个？',
+    sentence: '______ excited?',
+    options: ['A. Am I', 'B. Are you', 'C. Is you'],
+    correctIndex: 1,
+    speak: 'Are you excited?',
+    explain: '牢记“一变二”：I am 变一般疑问句要变成 Are you！'
+  },
+  {
+    id: 'md_mc_sw2', qType: 'mc', tag: 'swap_i_you',
+    prompt: '把 She is my grandma. 改成【一般疑问句】：',
+    sentence: 'Is she ______ grandma?',
+    options: ['A. my', 'B. you', 'C. your'],
+    correctIndex: 2,
+    speak: 'Is she your grandma?',
+    explain: '变疑问句时“我的 my”要变成“你的 your”！'
+  },
+  {
+    id: 'md_fl_sw1', qType: 'fill', tag: 'swap_i_you',
+    instruction: '把原句改成【一般疑问句】（注意一变二）：',
+    orig: 'I am a student.',
+    segments: [{ answers: ['Are'], hint: 'Are' }, ' ', { answers: ['you'], hint: 'you' }, ' a student?'],
+    speak: 'Are you a student?',
+    explain: 'I am 变疑问句永远是 Are you！'
+  },
+  {
+    id: 'md_fl_sw2', qType: 'fill', tag: 'swap_i_you',
+    instruction: '给下面的问句写出【肯定回答】：',
+    orig: 'Are you excited?',
+    segments: ['Yes, ', { answers: ['I'], hint: 'I' }, ' ', { answers: ['am'], hint: 'am' }, '.'],
+    speak: 'Yes, I am.',
+    explain: '别人问 Are you...，自己回答用 Yes, I am.！'
+  },
+
+  // ---------- 8. answer_pronoun (答句人名换小代词 + 照镜子) ----------
+  {
+    id: 'md_mc_pr1', qType: 'mc', tag: 'answer_pronoun',
+    prompt: '选出最恰当的【肯定回答】：',
+    sentence: '—Does Tony feel happy today?  —______',
+    options: ['A. Yes, Tony does.', 'B. Yes, he is.', 'C. Yes, he does.'],
+    correctIndex: 2,
+    speak: 'Yes, he does.',
+    explain: '答句不能喊大名 Tony 要换 he，而且 Does 开头问就用 does 答！'
+  },
+  {
+    id: 'md_mc_pr2', qType: 'mc', tag: 'answer_pronoun',
+    prompt: '选出最恰当的【否定回答】：',
+    sentence: '—Does Lucy like rabbits?  —______',
+    options: ["A. No, she doesn't.", "B. No, Lucy doesn't.", "C. No, she isn't."],
+    correctIndex: 0,
+    speak: "No, she doesn't.",
+    explain: 'Lucy 是女生换成 she，Does 问否定用 doesn\'t 收尾！'
+  },
+  {
+    id: 'md_fl_pr1', qType: 'fill', tag: 'answer_pronoun',
+    instruction: '写出【肯定回答】（记得把人名换成小代词）：',
+    orig: 'Does Grandpa grow tomatoes?',
+    segments: ['Yes, ', { answers: ['he'], hint: 'he' }, ' ', { answers: ['does'], hint: 'does' }, '.'],
+    speak: 'Yes, he does.',
+    explain: 'Grandpa 换成 he，Does 问就用 does 答！'
+  },
+  {
+    id: 'md_fl_pr2', qType: 'fill', tag: 'answer_pronoun',
+    instruction: '写出【否定回答】（记得把物品换成小代词）：',
+    orig: 'Does the soup taste salty?',
+    segments: ['No, ', { answers: ['it'], hint: 'it' }, ' ', { answers: ["doesn't", "does not"], hint: "doesn't" }, '.'],
+    speak: "No, it doesn't.",
+    explain: 'the soup 是单个食物换成 it，否定用 doesn\'t！'
+  },
+
+  // ---------- 9. wh_how (How 问感受/味道) ----------
+  {
+    id: 'md_mc_how1', qType: 'mc', tag: 'wh_how',
+    prompt: '对划线部分提问（Lily feels [sad] today.）：',
+    sentence: '______ does Lily feel today?',
+    options: ['A. What', 'B. How', 'C. Where'],
+    correctIndex: 1,
+    speak: 'How does Lily feel today?',
+    explain: '问心情感受（sad / happy / excited）用 How！'
+  },
+  {
+    id: 'md_fl_how1', qType: 'fill', tag: 'wh_how',
+    instruction: '对划线部分提问：The soup tastes [salty].',
+    segments: [{ answers: ['How'], hint: 'How' }, ' ', { answers: ['does'], hint: 'does' }, ' the soup ', { answers: ['taste'], hint: 'taste' }, '?'],
+    speak: 'How does the soup taste?',
+    explain: '问味道怎么样用 How；tastes 有 s 请 does 并吸走 s 变原形 taste！'
+  },
+
+  // ---------- 10. wh_where (Where 问地点) ----------
+  {
+    id: 'md_mc_whr1', qType: 'mc', tag: 'wh_where',
+    prompt: '对划线部分提问（Water drops come from [the sea].）：',
+    sentence: '______ do water drops come from?',
+    options: ['A. Where', 'B. When', 'C. What'],
+    correctIndex: 0,
+    speak: 'Where do water drops come from?',
+    explain: 'the sea 是地点，问“从哪里来”用 Where！'
+  },
+  {
+    id: 'md_fl_whr1', qType: 'fill', tag: 'wh_where',
+    instruction: '对划线部分提问：The library is [behind the park].',
+    segments: [{ answers: ['Where'], hint: 'Where' }, ' ', { answers: ['is'], hint: 'is' }, ' the library?'],
+    speak: 'Where is the library?',
+    explain: '问地点填 Where，超人 is 提前！'
+  },
+
+  // ---------- 11. wh_what (What 问职业/事物/擅长) ----------
+  {
+    id: 'md_mc_wht1', qType: 'mc', tag: 'wh_what',
+    prompt: '对划线部分提问（Amy is good at [singing].）：',
+    sentence: '______ is Amy good at?',
+    options: ['A. How', 'B. Where', 'C. What'],
+    correctIndex: 2,
+    speak: 'What is Amy good at?',
+    explain: '问擅长“什么”用 What！'
+  },
+  {
+    id: 'md_fl_wht1', qType: 'fill', tag: 'wh_what',
+    instruction: '对划线部分提问：My father is [a driver].',
+    segments: [{ answers: ['What'], hint: 'What' }, ' ', { answers: ['is'], hint: 'is' }, ' ', { answers: ['your'], hint: 'your' }, ' father?'],
+    speak: 'What is your father?',
+    explain: '问职业填 What，超人 is 提前，my 变 your！'
+  },
+
+  // ---------- 12. wh_when (When 问时间) ----------
+  {
+    id: 'md_mc_whn1', qType: 'mc', tag: 'wh_when',
+    prompt: '根据答句选出正确的疑问词：',
+    sentence: '—______ do you have a picnic?  —In April.',
+    options: ['A. Where', 'B. When', 'C. What'],
+    correctIndex: 1,
+    speak: 'When do you have a picnic?',
+    explain: 'In April（在四月）是时间，问时间用 When！'
+  },
+  {
+    id: 'md_fl_whn1', qType: 'fill', tag: 'wh_when',
+    instruction: '对划线部分提问：We go on a picnic [in May].',
+    segments: [{ answers: ['When'], hint: 'When' }, ' ', { answers: ['do'], hint: 'do' }, ' ', { answers: ['you'], hint: 'you' }, ' go on a picnic?'],
+    speak: 'When do you go on a picnic?',
+    explain: '问时间填 When，请小救兵 do，We 变 you！'
+  },
+
+  // ---------- 13. wh_why (Why 问原因目的) ----------
+  {
+    id: 'md_mc_why1', qType: 'mc', tag: 'wh_why',
+    prompt: '对划线部分提问（Chinese people get together [to celebrate the Spring Festival].）：',
+    sentence: '______ do Chinese people get together?',
+    options: ['A. Why', 'B. When', 'C. How'],
+    correctIndex: 0,
+    speak: 'Why do Chinese people get together?',
+    explain: 'to celebrate... 表示原因/目的，问“为什么”用 Why！'
+  },
+  {
+    id: 'md_fl_why1', qType: 'fill', tag: 'wh_why',
+    instruction: '对划线部分提问：They go to the park [to ride bikes].',
+    segments: [{ answers: ['Why'], hint: 'Why' }, ' ', { answers: ['do'], hint: 'do' }, ' they go to the park?'],
+    speak: 'Why do they go to the park?',
+    explain: '问目的原因填 Why，没超人且 go 没 s 填 do！'
+  },
+
+  // ---------- 14. wh_how_many (How many + 复数问数量) ----------
+  {
+    id: 'md_mc_hm1', qType: 'mc', tag: 'wh_how_many',
+    prompt: '对划线部分提问（There are [six] birds in the tree.）：',
+    sentence: '______ are there in the tree?',
+    options: ['A. How many bird', 'B. How many birds', 'C. How much birds'],
+    correctIndex: 1,
+    speak: 'How many birds are there in the tree?',
+    explain: 'How many 后面必须立刻跟上复数名词（birds）！'
+  },
+  {
+    id: 'md_fl_hm1', qType: 'fill', tag: 'wh_how_many',
+    instruction: '对划线部分提问：There are [five] apples on the table.',
+    segments: [{ answers: ['How many'], hint: 'How many' }, ' ', { answers: ['apples'], hint: 'apples' }, ' ', { answers: ['are'], hint: 'are' }, ' there on the table?'],
+    speak: 'How many apples are there on the table?',
+    explain: '问数量填 How many + 复数 apples，再把超人 are 提前到 there 前面！'
+  }
+];
+
+// =========================================================================
+// 智能出题引擎：按错题考点抽全新同类题（优先混合 A/B/C 选择题 + 手打填空题！）
 // =========================================================================
 window.QuestionEngine = (function () {
   function shuffle(arr) {
@@ -330,7 +783,6 @@ window.QuestionEngine = (function () {
     return Object.assign({ _worldId: worldId }, q);
   }
 
-  // 获取某关卡全部候选（变式题 + 原卷题）
   function getAllForWorld(worldId) {
     const w = window.WORLDS.find(x => x.id === worldId);
     const originals = (w ? w.questions : []).map(q => withWorldId(worldId, q));
@@ -338,21 +790,18 @@ window.QuestionEngine = (function () {
     return { originals, variants, all: variants.concat(originals) };
   }
 
-  // 1) 换一批新题重做某一关（10 题）：优先出未做过的变式题，同时提高薄弱考点的占比
+  // 1) 正常关卡「换一批新题再练」（10 题）：保持该关原玩法，只出互动变式题（不混入选择题/手打填空）
   function buildFreshWorldSet(worldId, recentIds, weaknessMap, count) {
     const n = count || 10;
     const recentSet = new Set(recentIds || []);
     const { originals, variants } = getAllForWorld(worldId);
 
-    // 优先未近期出现过的变式题
     const freshVariants = shuffle(variants.filter(q => !recentSet.has(q.id)));
     const otherVariants = shuffle(variants.filter(q => recentSet.has(q.id)));
     const freshOriginals = shuffle(originals.filter(q => !recentSet.has(q.id)));
     const otherOriginals = shuffle(originals.filter(q => recentSet.has(q.id)));
 
     const pool = freshVariants.concat(freshOriginals, otherVariants, otherOriginals);
-
-    // 如果有薄弱点，先从池子里挑出最多 4 道命中薄弱考点的题
     const weakTags = Object.keys(weaknessMap || {}).filter(t => (weaknessMap[t] || 0) > 0);
     const chosen = [];
     const chosenIds = new Set();
@@ -379,43 +828,71 @@ window.QuestionEngine = (function () {
     return shuffle(chosen);
   }
 
-  // 2) 本关错题同类特训：只针对刚才答错的 tags，从当前关卡（必要时补充邻近关卡）抽取全新同类变式题！
-  function buildMistakeDrill(worldId, missedTags, excludeIds, count) {
-    const n = count || 6;
-    const excludeSet = new Set(excludeIds || []);
-    const tagSet = new Set(missedTags || []);
-    const { variants, originals } = getAllForWorld(worldId);
-
-    // 第 1 优先级：本关同考点 + 没做过的新变式题
-    const p1 = shuffle(variants.filter(q => tagSet.has(q.tag) && !excludeSet.has(q.id)));
-    // 第 2 优先级：本关同考点 + 其他变式题
-    const p2 = shuffle(variants.filter(q => tagSet.has(q.tag) && excludeSet.has(q.id)));
-    // 第 3 优先级：跨关同考点的新变式题（例如在 L2 错了 rescue_does，也顺带出 L1/L3 的同类巩固）
-    const cross = [];
-    window.WORLDS.forEach(w => {
-      if (w.id === worldId) return;
-      (window.VARIANT_BANK[w.id] || []).forEach(q => {
-        if (tagSet.has(q.tag) && !excludeSet.has(q.id)) cross.push(withWorldId(w.id, q));
-      });
-    });
-    const p3 = shuffle(cross);
-    // 第 4 优先级：本关同考点原题兜底
-    const p4 = shuffle(originals.filter(q => tagSet.has(q.tag)));
-
-    const combined = p1.concat(p2, p3, p4);
+  // 辅助：在错题特训中按「选择题 -> 手打填空 -> 互动变式」交替抽取，保证题型丰富不单调！
+  function interleaveMistakePools(mcList, fillList, interactiveList, n) {
     const chosen = [];
     const seen = new Set();
-    for (const q of combined) {
-      if (chosen.length >= n) break;
-      if (!seen.has(q.id)) {
-        chosen.push(q);
-        seen.add(q.id);
+    const takeFrom = (list) => {
+      while (list.length > 0) {
+        const q = list.shift();
+        if (!seen.has(q.id)) {
+          chosen.push(q);
+          seen.add(q.id);
+          return true;
+        }
       }
+      return false;
+    };
+
+    // 目标节奏：先出选择题、再出手打填空、再出选择题、再出手打填空、再出互动变式...
+    const pattern = [mcList, fillList, mcList, fillList, interactiveList, fillList, mcList, interactiveList];
+    let guard = 0;
+    while (chosen.length < n && guard < 40) {
+      let progress = false;
+      for (const bucket of pattern) {
+        if (chosen.length >= n) break;
+        if (takeFrom(bucket)) progress = true;
+      }
+      if (!progress) break;
+      guard++;
     }
     return chosen;
   }
 
-  // 3) 首页「🔥 专属错题特训营」：根据历史薄弱点（跨 5 关），优先挑出高危考点的全新变式题
+  // 2) 本关错题同类特训（6 题）：针对刚才答错的 tags，混合【A/B/C 选择题 + 手打填空题 + 同类变式】！
+  function buildMistakeDrill(worldId, missedTags, excludeIds, count) {
+    const n = count || 6;
+    const excludeSet = new Set(excludeIds || []);
+    const tagSet = new Set(missedTags || []);
+    const drillBank = window.MISTAKE_DRILL_BANK || [];
+
+    const freshMc = shuffle(drillBank.filter(q => q.qType === 'mc' && tagSet.has(q.tag) && !excludeSet.has(q.id)));
+    const otherMc = shuffle(drillBank.filter(q => q.qType === 'mc' && tagSet.has(q.tag) && excludeSet.has(q.id)));
+
+    const freshFill = shuffle(drillBank.filter(q => q.qType === 'fill' && tagSet.has(q.tag) && !excludeSet.has(q.id)));
+    const otherFill = shuffle(drillBank.filter(q => q.qType === 'fill' && tagSet.has(q.tag) && excludeSet.has(q.id)));
+
+    const { variants, originals } = getAllForWorld(worldId);
+    const sameWorldVar = shuffle(variants.filter(q => tagSet.has(q.tag) && !excludeSet.has(q.id)));
+    const crossVar = [];
+    window.WORLDS.forEach(w => {
+      if (w.id === worldId) return;
+      (window.VARIANT_BANK[w.id] || []).forEach(q => {
+        if (tagSet.has(q.tag) && !excludeSet.has(q.id)) crossVar.push(withWorldId(w.id, q));
+      });
+    });
+    const backupVar = shuffle(variants.filter(q => tagSet.has(q.tag) && excludeSet.has(q.id)))
+      .concat(shuffle(originals.filter(q => tagSet.has(q.tag))));
+
+    return interleaveMistakePools(
+      freshMc.concat(otherMc),
+      freshFill.concat(otherFill),
+      sameWorldVar.concat(shuffle(crossVar), backupVar),
+      n
+    );
+  }
+
+  // 3) 首页「🔥 专属错题特训营」（8 题）：针对历史薄弱点，优先混合【选择题 + 手打填空 + 互动变式】！
   function buildGlobalWeaknessDrill(weaknessMap, recentIds, count) {
     const n = count || 8;
     const recentSet = new Set(recentIds || []);
@@ -425,52 +902,32 @@ window.QuestionEngine = (function () {
       .map(([tag]) => tag);
 
     if (sortedTags.length === 0) return [];
+    const tagRank = {};
+    sortedTags.forEach((t, i) => { tagRank[t] = i; });
+    const tagSet = new Set(sortedTags);
 
-    // 按薄弱程度加权轮流抽题
-    const allFreshByTag = {};
-    const allBackupByTag = {};
-    sortedTags.forEach(tag => {
-      allFreshByTag[tag] = [];
-      allBackupByTag[tag] = [];
-    });
+    const sortByWeaknessAndFresh = (list) => {
+      const fresh = shuffle(list.filter(q => !recentSet.has(q.id)));
+      const old = shuffle(list.filter(q => recentSet.has(q.id)));
+      fresh.sort((a, b) => (tagRank[a.tag] ?? 99) - (tagRank[b.tag] ?? 99));
+      old.sort((a, b) => (tagRank[a.tag] ?? 99) - (tagRank[b.tag] ?? 99));
+      return fresh.concat(old);
+    };
 
+    const drillBank = window.MISTAKE_DRILL_BANK || [];
+    const mcPool = sortByWeaknessAndFresh(drillBank.filter(q => q.qType === 'mc' && tagSet.has(q.tag)));
+    const fillPool = sortByWeaknessAndFresh(drillBank.filter(q => q.qType === 'fill' && tagSet.has(q.tag)));
+
+    const interAll = [];
     window.WORLDS.forEach(w => {
       const { variants, originals } = getAllForWorld(w.id);
       variants.concat(originals).forEach(q => {
-        if (!allFreshByTag[q.tag]) return;
-        if (!recentSet.has(q.id)) allFreshByTag[q.tag].push(q);
-        else allBackupByTag[q.tag].push(q);
+        if (tagSet.has(q.tag)) interAll.push(q);
       });
     });
+    const interPool = sortByWeaknessAndFresh(interAll);
 
-    sortedTags.forEach(tag => {
-      allFreshByTag[tag] = shuffle(allFreshByTag[tag]);
-      allBackupByTag[tag] = shuffle(allBackupByTag[tag]);
-    });
-
-    const chosen = [];
-    const seen = new Set();
-    let round = 0;
-    while (chosen.length < n && round < 20) {
-      let addedAny = false;
-      for (const tag of sortedTags) {
-        if (chosen.length >= n) break;
-        const pool = allFreshByTag[tag].length > 0 ? allFreshByTag[tag] : allBackupByTag[tag];
-        while (pool.length > 0) {
-          const q = pool.shift();
-          if (!seen.has(q.id)) {
-            chosen.push(q);
-            seen.add(q.id);
-            addedAny = true;
-            break;
-          }
-        }
-      }
-      if (!addedAny) break;
-      round++;
-    }
-
-    return shuffle(chosen);
+    return interleaveMistakePools(mcPool, fillPool, interPool, n);
   }
 
   return {

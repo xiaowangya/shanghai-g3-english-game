@@ -366,6 +366,72 @@
       box-shadow: 0 4px 14px rgba(239, 68, 68, 0.45);
     }
 
+    /* Mistake Drill: Multiple Choice & Keyboard Fill-in-the-Blank */
+    .mc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+    .mc-option {
+      min-height: 60px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      font-size: 19px;
+      font-weight: 800;
+      text-align: left;
+      justify-content: flex-start;
+      background: #ffffff;
+      color: #1e293b;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 3px 0 rgba(100, 116, 139, 0.16);
+    }
+    .mc-option.mc-ok {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: #10b981;
+      color: #065f46;
+    }
+    .mc-option.mc-bad {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+    .fill-input {
+      -webkit-user-select: text;
+      user-select: text;
+      display: inline-block;
+      min-width: 112px;
+      width: 128px;
+      max-width: 100%;
+      height: 46px;
+      padding: 4px 10px;
+      margin: 4px 3px;
+      border-radius: 12px;
+      border: 2.5px solid #2563eb;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 21px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      vertical-align: middle;
+      font-family: inherit;
+    }
+    .fill-input:focus {
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18);
+    }
+    .fill-input.fill-ok {
+      border-color: #10b981;
+      background: #ecfdf5;
+      color: #065f46;
+    }
+    .fill-input.fill-bad {
+      border-color: #ef4444;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
     .target-underline {
       display: inline-block;
       padding: 2px 10px;
@@ -483,6 +549,7 @@
         <div class="card" style="padding:7px 12px;border-radius:13px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:5px;">
           <span>⭐</span><span id="total-stars">0</span><span style="color:#64748b;font-size:12px;">/ 15</span>
         </div>
+        <button onclick="openSyncModal()" class="tap-btn btn-sm" title="复制或导入进度码">🔑 进度码</button>
         <button onclick="openCheatSheet()" class="tap-btn btn-sm btn-amber">📖 超人秘籍</button>
         <button id="btn-sound" onclick="toggleSound()" class="tap-btn btn-sm" title="开关音效">🔊</button>
       </div>
@@ -545,7 +612,39 @@
     </div>
   </div>
 
-  <script src="./questions.js?v=3"></script>
+  <!-- Progress Sync Modal -->
+  <div id="sync-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeSyncModal()">
+    <div class="card modal-box pop-in">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid #e2e8f0;">
+        <h2 style="margin:0;font-size:20px;font-weight:800;">🔑 同步游戏进度（进度码）</h2>
+        <button onclick="closeSyncModal()" class="tap-btn btn-sm">✕ 关闭</button>
+      </div>
+
+      <p style="margin:0 0 14px;font-size:14px;color:#475569;">
+        可以把 <b>Safari / 微信</b> 里的星星和错题记录，1 秒搬到 <b>iPad 桌面图标</b> 或另一台设备上！
+      </p>
+
+      <div class="cheat-block" style="background:rgba(37,99,235,0.08);border:2px solid rgba(37,99,235,0.24);">
+        <div style="font-weight:800;font-size:15px;color:#1d4ed8;margin-bottom:8px;">📤 第 1 步：在【有进度的页面】复制进度码</div>
+        <textarea id="sync-export-code" readonly rows="2" style="-webkit-user-select:text;user-select:text;width:100%;padding:10px;border-radius:12px;border:1.5px solid #cbd5e1;font-family:monospace;font-size:13px;background:#fff;color:#1e293b;resize:none;"></textarea>
+        <div style="margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <button onclick="copyProgressCode()" class="tap-btn btn-sm btn-primary">📋 一键复制进度码</button>
+          <span id="sync-copy-tip" style="font-size:13px;font-weight:700;color:#059669;"></span>
+        </div>
+      </div>
+
+      <div class="cheat-block" style="background:rgba(16,185,129,0.09);border:2px solid rgba(16,185,129,0.26);margin-bottom:0;">
+        <div style="font-weight:800;font-size:15px;color:#047857;margin-bottom:8px;">📥 第 2 步：在【iPad 桌面图标】里粘贴并恢复</div>
+        <textarea id="sync-import-code" rows="2" placeholder="长按此处粘贴 SHG3:... 进度码" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" style="-webkit-user-select:text;user-select:text;width:100%;padding:10px;border-radius:12px;border:1.5px solid #cbd5e1;font-family:monospace;font-size:13px;background:#fff;color:#1e293b;resize:none;"></textarea>
+        <div style="margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <button onclick="importProgressCode()" class="tap-btn btn-sm btn-green">✅ 立刻恢复进度</button>
+          <span id="sync-import-tip" style="font-size:13px;font-weight:700;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./questions.js?v=4"></script>
   <script>
     const WORLDS = window.WORLDS || [];
     const TAG_META = window.TAG_META || {};
@@ -560,6 +659,9 @@
       (window.VARIANT_BANK[w.id] || []).forEach(q => {
         QUESTION_LOOKUP[q.id] = Object.assign({ _worldId: w.id }, q);
       });
+    });
+    (window.MISTAKE_DRILL_BANK || []).forEach(q => {
+      QUESTION_LOOKUP[q.id] = q;
     });
 
     // =========================================================================
@@ -833,7 +935,11 @@
       l5Step: 1,
       l5Wh: null,
       l5Placed: [],
-      l5Order: []
+      l5Order: [],
+      mcSelected: null,
+      fillValues: [],
+      fillStatuses: [],
+      fillShowHint: false
     };
 
     function setDifficulty(mode) {
@@ -857,8 +963,118 @@
       m.classList.add('hidden');
       m.style.display = 'none';
     }
+
+    function encodeProgressCode() {
+      if (state.screen === 'play') saveResumeSnapshot();
+      const payload = {
+        s: savedData.stars || {},
+        e: savedData.examCleared || {},
+        w: savedData.weakness || {},
+        d: savedData.difficultyMode || 'normal',
+        p: savedData.resumeSession || null
+      };
+      const jsonStr = JSON.stringify(payload);
+      const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+      return 'SHG3:' + b64;
+    }
+
+    function decodeProgressCode(raw) {
+      const cleaned = String(raw || '').trim().replace(/\s+/g, '');
+      if (!cleaned.startsWith('SHG3:')) throw new Error('格式不对');
+      const b64 = cleaned.slice(5);
+      const jsonStr = decodeURIComponent(escape(atob(b64)));
+      const obj = JSON.parse(jsonStr);
+      if (!obj || typeof obj !== 'object') throw new Error('数据损坏');
+      return obj;
+    }
+
+    function openSyncModal() {
+      playTone('tap');
+      const exportEl = document.getElementById('sync-export-code');
+      const importEl = document.getElementById('sync-import-code');
+      const copyTip = document.getElementById('sync-copy-tip');
+      const importTip = document.getElementById('sync-import-tip');
+      if (exportEl) exportEl.value = encodeProgressCode();
+      if (importEl) importEl.value = '';
+      if (copyTip) copyTip.textContent = '';
+      if (importTip) importTip.textContent = '';
+      const m = document.getElementById('sync-modal');
+      m.classList.remove('hidden');
+      m.classList.add('is-open');
+      m.style.display = 'flex';
+    }
+
+    function closeSyncModal() {
+      playTone('tap');
+      const m = document.getElementById('sync-modal');
+      m.classList.remove('is-open');
+      m.classList.add('hidden');
+      m.style.display = 'none';
+    }
+
+    function copyProgressCode() {
+      playTone('tap');
+      const exportEl = document.getElementById('sync-export-code');
+      const tip = document.getElementById('sync-copy-tip');
+      if (!exportEl) return;
+      const text = exportEl.value;
+      const done = () => {
+        if (tip) tip.textContent = '✅ 已复制！快去桌面图标里粘贴吧';
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          exportEl.focus();
+          exportEl.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          done();
+        });
+      } else {
+        exportEl.focus();
+        exportEl.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        done();
+      }
+    }
+
+    function importProgressCode() {
+      playTone('tap');
+      const importEl = document.getElementById('sync-import-code');
+      const tip = document.getElementById('sync-import-tip');
+      if (!importEl) return;
+      try {
+        const obj = decodeProgressCode(importEl.value);
+        savedData.stars = obj.s && typeof obj.s === 'object' ? obj.s : {};
+        savedData.examCleared = obj.e && typeof obj.e === 'object' ? obj.e : {};
+        savedData.weakness = obj.w && typeof obj.w === 'object' ? obj.w : {};
+        savedData.difficultyMode = obj.d === 'exam' ? 'exam' : 'normal';
+        savedData.resumeSession = obj.p || null;
+        persistAll();
+        if (tip) {
+          tip.style.color = '#059669';
+          tip.textContent = '🎉 恢复成功！正在同步进度...';
+        }
+        playTone('win');
+        setTimeout(() => {
+          closeSyncModal();
+          if (!resumeSavedSession()) {
+            state.screen = 'map';
+            render();
+          }
+        }, 550);
+      } catch (e) {
+        playTone('wrong');
+        if (tip) {
+          tip.style.color = '#dc2626';
+          tip.textContent = '❌ 进度码不完整，请确认复制了整段 SHG3:...';
+        }
+      }
+    }
+
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeCheatSheet();
+      if (e.key === 'Escape') {
+        closeCheatSheet();
+        closeSyncModal();
+      }
     });
 
     function goHome() {
@@ -880,11 +1096,19 @@
       return state.questions[state.qPos];
     }
 
+    function countFillBlanks(q) {
+      if (!q || q.qType !== 'fill' || !Array.isArray(q.segments)) return 0;
+      return q.segments.filter(s => typeof s === 'object' && s !== null).length;
+    }
+
     function initTileShuffles(q) {
+      if (!q || q.qType === 'mc' || q.qType === 'fill') {
+        return { l3Order: [], l5Order: [] };
+      }
       const wid = q._worldId || state.worldId;
       return {
-        l3Order: wid === 3 ? shuffleIndices(q.tiles.length) : [],
-        l5Order: wid === 5 ? shuffleIndices(q.restTiles.length) : []
+        l3Order: wid === 3 && q.tiles ? shuffleIndices(q.tiles.length) : [],
+        l5Order: wid === 5 && q.restTiles ? shuffleIndices(q.restTiles.length) : []
       };
     }
 
@@ -893,6 +1117,7 @@
       const startPos = restore ? Math.min(restore.qPos || 0, questions.length - 1) : 0;
       const curQ = questions[startPos];
       const sh = initTileShuffles(curQ);
+      const blankCount = countFillBlanks(curQ);
 
       state = {
         screen: 'play',
@@ -921,7 +1146,11 @@
         l5Step: 1,
         l5Wh: null,
         l5Placed: [],
-        l5Order: sh.l5Order
+        l5Order: sh.l5Order,
+        mcSelected: null,
+        fillValues: Array(blankCount).fill(''),
+        fillStatuses: Array(blankCount).fill(''),
+        fillShowHint: false
       };
       saveResumeSnapshot();
       render();
@@ -951,7 +1180,7 @@
       });
     }
 
-    // 本关错题同类特训（只抽刚才错的考点，全部出新题！）
+    // 本关错题同类特训（只抽刚才错的考点，混合选择题 + 手打填空题 + 互动变式！）
     function startMistakeDrill() {
       playTone('tap');
       const tags = state.missedTags.length > 0
@@ -969,7 +1198,7 @@
       }
       launchSession({
         sessionType: state.sessionType === 'global_drill' ? 'global_drill' : 'drill',
-        sessionTitle: '🎯 错题同类特训（全新变式）',
+        sessionTitle: '🎯 错题同类特训（选择 + 手打填空）',
         worldId: baseWorldId,
         questions: qs
       });
@@ -982,7 +1211,7 @@
       if (qs.length === 0) return;
       launchSession({
         sessionType: 'global_drill',
-        sessionTitle: '🔥 专属薄弱点特训营',
+        sessionTitle: '🔥 专属薄弱点特训营（选择 + 填空）',
         worldId: null,
         questions: qs
       });
@@ -1034,6 +1263,7 @@
       state.resumedNotice = false;
       const q = currentQuestion();
       const sh = initTileShuffles(q);
+      const blankCount = countFillBlanks(q);
       state.hadWrongThisQ = false;
       state.feedback = null;
       state.l2Chosen = null;
@@ -1047,6 +1277,10 @@
       state.l5Wh = null;
       state.l5Placed = [];
       state.l5Order = sh.l5Order;
+      state.mcSelected = null;
+      state.fillValues = Array(blankCount).fill('');
+      state.fillStatuses = Array(blankCount).fill('');
+      state.fillShowHint = false;
       saveResumeSnapshot();
       render();
     }
@@ -1706,6 +1940,186 @@
       `;
     }
 
+    // =========================================================================
+    // MISTAKE DRILL SPECIAL MODES: MULTIPLE CHOICE (mc) & KEYBOARD FILL (fill)
+    // =========================================================================
+    function answerMC(idx) {
+      if (state.feedback && state.feedback.ok) return;
+      const q = currentQuestion();
+      state.mcSelected = idx;
+      if (idx === q.correctIndex) {
+        markCorrect(q.explain, q.speak || '');
+      } else {
+        const rightOpt = q.options[q.correctIndex];
+        markWrong('再仔细看看有没有超人、动词尾巴有没有 s，或者人名后面有没有逗号哦！', q.sentence, rightOpt);
+      }
+    }
+
+    function normalizeFillText(str) {
+      return String(str || '')
+        .replace(/[’‘`´]/g, "'")
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+    }
+
+    function maskWordHint(word) {
+      return String(word || '').split(' ').map(part => {
+        if (part.length <= 1) return part;
+        return part[0] + ' ' + part.slice(1).split('').map(ch => (ch === "'" ? "'" : '_')).join(' ');
+      }).join('   ');
+    }
+
+    function updateFillVal(blankIdx, val) {
+      state.fillValues[blankIdx] = val;
+      if (state.fillStatuses[blankIdx] === 'bad') {
+        state.fillStatuses[blankIdx] = '';
+        const el = document.getElementById(`fill-in-${blankIdx}`);
+        if (el) el.classList.remove('fill-bad');
+      }
+    }
+
+    function handleFillKey(e, blankIdx, totalBlanks) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (blankIdx + 1 < totalBlanks) {
+          const nextEl = document.getElementById(`fill-in-${blankIdx + 1}`);
+          if (nextEl) nextEl.focus();
+        } else {
+          checkFill();
+        }
+      }
+    }
+
+    function showFillHint() {
+      playTone('tap');
+      state.fillShowHint = true;
+      render();
+    }
+
+    function clearFill() {
+      if (state.feedback && state.feedback.ok) return;
+      playTone('tap');
+      const n = countFillBlanks(currentQuestion());
+      state.fillValues = Array(n).fill('');
+      state.fillStatuses = Array(n).fill('');
+      state.feedback = null;
+      render();
+    }
+
+    function checkFill() {
+      if (state.feedback && state.feedback.ok) return;
+      const q = currentQuestion();
+      const blanks = q.segments.filter(s => typeof s === 'object' && s !== null);
+      let allOk = true;
+      let anyEmpty = false;
+      const statuses = [];
+
+      blanks.forEach((b, i) => {
+        const el = document.getElementById(`fill-in-${i}`);
+        const rawVal = el ? el.value : (state.fillValues[i] || '');
+        state.fillValues[i] = rawVal;
+        const norm = normalizeFillText(rawVal);
+        if (!norm) anyEmpty = true;
+        const accepted = (b.answers || []).map(normalizeFillText);
+        if (accepted.includes(norm)) {
+          statuses.push('ok');
+        } else {
+          statuses.push('bad');
+          allOk = false;
+        }
+      });
+
+      state.fillStatuses = statuses;
+      const answerSummary = blanks.map(b => b.hint || b.answers[0]).join(' / ');
+      const promptSummary = q.orig ? `${q.instruction} ${q.orig}` : q.instruction;
+
+      if (allOk) {
+        markCorrect(q.explain, q.speak || '');
+      } else {
+        const tip = anyEmpty
+          ? '还有空格没填完哦，先把每个蓝框都填上试试！'
+          : '红框里的拼写或形式还差一点点哦，点一下「🔤 字母提示」看看？';
+        markWrong(tip, promptSummary, q.speak || answerSummary);
+      }
+    }
+
+    function renderMC(q) {
+      const done = state.feedback && state.feedback.ok;
+      return `
+        <div class="center-block">
+          <div class="pill" style="background:rgba(37,99,235,0.12);color:#1d4ed8;margin-bottom:10px;">📝 错题特训 · 单项选择</div>
+          <div class="prompt-label">${q.prompt}</div>
+          <div class="sentence-box">
+            <span>${q.sentence}</span>
+          </div>
+        </div>
+
+        <div class="mc-list">
+          ${q.options.map((opt, idx) => {
+            let cls = 'tap-btn mc-option';
+            if (done && idx === q.correctIndex) cls += ' mc-ok';
+            else if (state.mcSelected === idx && idx !== q.correctIndex && state.feedback && !state.feedback.ok) cls += ' mc-bad';
+            return `
+              <button onclick="answerMC(${idx})" ${done ? 'disabled' : ''} class="${cls}">
+                ${opt}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderFill(q) {
+      const done = state.feedback && state.feedback.ok;
+      const blanks = q.segments.filter(s => typeof s === 'object' && s !== null);
+      let blankIdx = 0;
+
+      const sentenceHtml = q.segments.map(seg => {
+        if (typeof seg === 'string') {
+          return `<span>${seg}</span>`;
+        }
+        const i = blankIdx++;
+        const val = (state.fillValues[i] || '').replace(/"/g, '&quot;');
+        const st = state.fillStatuses[i];
+        const statusCls = st === 'ok' ? 'fill-ok' : (st === 'bad' ? 'fill-bad' : '');
+        const w = Math.max(96, Math.min(185, ((seg.hint || 'word').length * 16 + 34)));
+        return `<input id="fill-in-${i}" type="text" class="fill-input ${statusCls}" style="width:${w}px;" value="${val}" ${done ? 'disabled' : ''} placeholder="填词" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="${i + 1 < blanks.length ? 'next' : 'done'}" oninput="updateFillVal(${i}, this.value)" onkeydown="handleFillKey(event, ${i}, ${blanks.length})" />`;
+      }).join('');
+
+      const hintStr = blanks.map((b, i) => `第 ${i + 1} 空：<b>${maskWordHint(b.hint || b.answers[0])}</b>`).join(' &nbsp;|&nbsp; ');
+
+      return `
+        <div class="center-block">
+          <div class="pill" style="background:rgba(234,88,12,0.12);color:#c2410c;margin-bottom:10px;">✍️ 错题特训 · 键盘手打填空</div>
+          <div class="prompt-label">${q.instruction}</div>
+          ${q.orig ? `
+            <div style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:#f1f5f9;color:#475569;font-weight:700;font-size:15px;margin-bottom:14px;">
+              <span>原句：${q.orig}</span>
+              <button onclick="speakText('${q.orig.replace(/'/g, "\\'")}')" style="border:none;background:transparent;font-size:18px;cursor:pointer;">🔊</button>
+            </div>
+          ` : ''}
+          <div class="sentence-box" style="display:block;width:100%;line-height:2;">
+            ${sentenceHtml}
+          </div>
+        </div>
+
+        ${state.fillShowHint && !done ? `
+          <div style="margin-bottom:16px;padding:12px 16px;border-radius:14px;font-size:15px;text-align:center;background:rgba(245,158,11,0.15);color:#92400e;">
+            🔤 拼写提示：${hintStr}
+          </div>
+        ` : ''}
+
+        ${!done ? `
+          <div class="action-row">
+            <button onclick="clearFill()" class="tap-btn btn-sm">🔄 清空</button>
+            <button onclick="showFillHint()" class="tap-btn btn-sm">🔤 字母提示</button>
+            <button onclick="checkFill()" class="tap-btn btn-primary" style="padding:10px 30px;">提交答案 ✓</button>
+          </div>
+        ` : ''}
+      `;
+    }
+
     function renderPlay() {
       document.getElementById('btn-home').classList.remove('hidden');
       const q = currentQuestion();
@@ -1722,11 +2136,13 @@
       const accentColor = isDrill ? '#ea580c' : (isExam ? '#ea580c' : wObj.accent);
 
       let bodyHtml = '';
-      if (qWorldId === 1) bodyHtml = renderLevel1(q);
-      if (qWorldId === 2) bodyHtml = renderLevel2(q);
-      if (qWorldId === 3) bodyHtml = renderLevel3(q);
-      if (qWorldId === 4) bodyHtml = renderLevel4(q);
-      if (qWorldId === 5) bodyHtml = renderLevel5(q);
+      if (q.qType === 'mc') bodyHtml = renderMC(q);
+      else if (q.qType === 'fill') bodyHtml = renderFill(q);
+      else if (qWorldId === 1) bodyHtml = renderLevel1(q);
+      else if (qWorldId === 2) bodyHtml = renderLevel2(q);
+      else if (qWorldId === 3) bodyHtml = renderLevel3(q);
+      else if (qWorldId === 4) bodyHtml = renderLevel4(q);
+      else if (qWorldId === 5) bodyHtml = renderLevel5(q);
 
       return `
         ${state.resumedNotice ? `
