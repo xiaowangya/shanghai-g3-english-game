@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>句子超人秘籍卡 · 上海三年级英语（A4 打印版）</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 8mm 10mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-family: "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.38;
+    }
+
+    /* Screen toolbar (hidden when printing) */
+    .toolbar {
+      max-width: 210mm;
+      margin: 14px auto 10px;
+      padding: 10px 16px;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .toolbar-btn {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-print { background: #2563eb; color: #fff; }
+    .btn-pdf { background: #10b981; color: #fff; }
+    .btn-back { background: #f1f5f9; color: #334155; }
+
+    /* A4 Sheet */
+    .sheet {
+      width: 210mm;
+      min-height: 277mm;
+      margin: 0 auto 24px;
+      background: #ffffff;
+      padding: 8mm 10mm;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    @media print {
+      html, body { background: #ffffff; }
+      .toolbar { display: none !important; }
+      .sheet {
+        width: 100%;
+        min-height: auto;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+    }
+
+    @media screen and (max-width: 820px) {
+      .sheet {
+        width: 100%;
+        min-height: auto;
+        padding: 14px;
+        margin: 0 0 20px;
+        box-shadow: none;
+      }
+      .toolbar { margin: 10px 12px; }
+    }
+
+    /* Header Banner */
+    .banner {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      color: #ffffff;
+      border-radius: 13px;
+      padding: 9px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .banner h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+    .banner .sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      opacity: 0.94;
+      font-weight: 600;
+    }
+    .banner-badge {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      border-radius: 10px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* Step Strip */
+    .step-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 6px;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    @media screen and (max-width: 640px) {
+      .two-col, .three-col { grid-template-columns: 1fr; }
+    }
+
+    .box {
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+    }
+    .box-blue { background: #eff6ff; border-color: #60a5fa; }
+    .box-red { background: #fef2f2; border-color: #f87171; }
+    .box-amber { background: #fffbeb; border-color: #fbbf24; }
+    .box-green { background: #ecfdf5; border-color: #34d399; }
+    .box-purple { background: #f5f3ff; border-color: #a78bfa; }
+
+    .box-head {
+      font-size: 14px;
+      font-weight: 900;
+      margin: 0 0 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .super-pills {
+      display: flex;
+      gap: 6px;
+      margin: 5px 0 7px;
+      flex-wrap: wrap;
+    }
+    .super-pill {
+      padding: 2px 10px;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+    }
+    .rescue-pill {
+      padding: 1px 8px;
+      border-radius: 7px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .rescue-pill-do {
+      padding: 1px 8px;
+      border-radius: 7px;
+      background: #7c3aed;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    ul.clean-list {
+      margin: 4px 0 0;
+      padding-left: 16px;
+      font-size: 12.2px;
+    }
+    ul.clean-list li {
+      margin-bottom: 3.5px;
+    }
+
+    .example-box {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px dashed #94a3b8;
+      font-size: 11.8px;
+      line-height: 1.48;
+    }
+    .example-box b { color: #0f172a; }
+    .hl-blue { color: #1d4ed8; font-weight: 900; }
+    .hl-red { color: #dc2626; font-weight: 900; }
+    .hl-green { color: #047857; font-weight: 900; }
+    .hl-amber { color: #b45309; font-weight: 900; }
+
+    .suck-banner {
+      margin-top: 6px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: #fee2e2;
+      border: 1.5px solid #ef4444;
+      font-size: 12px;
+      font-weight: 800;
+      color: #991b1b;
+    }
+
+    /* Wh Table */
+    .wh-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 6px;
+    }
+    @media screen and (max-width: 640px) {
+      .wh-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .wh-cell {
+      background: #ffffff;
+      border: 1.5px solid #fcd34d;
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 11.6px;
+    }
+    .wh-word {
+      font-size: 14px;
+      font-weight: 900;
+      color: #b45309;
+    }
+    .wh-ex {
+      color: #334155;
+      margin-top: 2px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-weight: 700;
+      font-size: 11.3px;
+    }
+
+    /* Checklist footer */
+    .checklist {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 7px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.2px;
+      font-weight: 800;
+      color: #334155;
+    }
+    .chk-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .chk-box {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border: 2px solid #2563eb;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div style="font-weight:800;font-size:15px;color:#1e293b;">📄 A4 单页打印预览（贴书桌超好用）</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a href="./index.html" class="toolbar-btn btn-back">← 返回闯关游戏</a>
+      <a href="./句子超人秘籍卡_A4打印版.pdf" download class="toolbar-btn btn-pdf">⬇️ 下载 PDF</a>
+      <button onclick="window.print()" class="toolbar-btn btn-print">🖨️ 直接打印</button>
+    </div>
+  </div>
+
+  <main class="sheet">
+    <!-- Top Banner -->
+    <div class="banner">
+      <div>
+        <h1>句子超人秘籍卡 · 上海三年级上册</h1>
+        <p class="sub">肯定句 · 否定句 · 一般疑问句 · 肯否定回答 · 对划线部分提问（全口诀速查版）</p>
+      </div>
+      <div class="banner-badge">做题先看 10 秒<br/>不丢分小秘籍</div>
+    </div>
+
+    <!-- Step 1: Core Rule -->
+    <div>
+      <h2 class="step-title"><span class="step-num">1</span>核心大招：拿到句子先“找超人”！分清 A / B 两种情况</h2>
+      <div class="two-col">
+        <!-- Case A -->
+        <div class="box box-blue">
+          <div class="box-head" style="color:#1d4ed8;">情况 A：找到了“4 大超人” → 超人自己干活！</div>
+          <div class="super-pills">
+            <span class="super-pill">am</span>
+            <span class="super-pill">is</span>
+            <span class="super-pill">are</span>
+            <span class="super-pill">can</span>
+            <span style="font-size:11.5px;color:#1e40af;font-weight:700;align-self:center;">（含 There is / are）</span>
+          </div>
+          <ul class="clean-list">
+            <li><b>变否定句</b>：超人后面直接加 <span class="hl-blue">not</span><br/>
+              <span class="hl-blue">is → isn't</span>　<span class="hl-blue">are → aren't</span>　<span class="hl-blue">can → can't</span>　<span class="hl-blue">am → am not</span></li>
+            <li><b>变一般疑问句</b>：把超人直接<b>拎到最前面</b>（大写），句号变问号 <b>?</b></li>
+          </ul>
+          <div class="example-box">
+            <div>原句：There <b>is</b> a cake on the table.</div>
+            <div>否定：There <span class="hl-blue">isn't</span> a cake on the table.</div>
+            <div>疑问：<span class="hl-blue">Is</span> there a cake on the table?</div>
+            <div style="margin-top:3px;">原句：I <b>can</b> ride a bike. → 疑问：<span class="hl-blue">Can</span> you ride a bike?</div>
+          </div>
+        </div>
+
+        <!-- Case B -->
+        <div class="box box-red">
+          <div class="box-head" style="color:#b91c1c;">情况 B：没有超人（动作词）→ 请救兵 do / does！</div>
+          <ul class="clean-list">
+            <li>动词尾巴<b>有 s</b>（feels / wants / tastes / likes / grows / gives）<br/>
+              → 请大救兵 <span class="rescue-pill">does</span>　否定用 <span class="rescue-pill">doesn't</span></li>
+            <li>动词尾巴<b>没 s</b>（come / need / have / taste）<br/>
+              → 请小救兵 <span class="rescue-pill-do">do</span>　否定用 <span class="rescue-pill-do">don't</span></li>
+          </ul>
+          <div class="suck-banner">
+            黄金口诀：does / doesn't 是“吸 s 怪”！<br/>
+            只要它一出现，后面动词尾巴的 s 必须吸走，变回原形！<br/>
+            <span style="font-weight:700;">feels → feel　wants → want　tastes → taste　likes → like</span>
+          </div>
+          <div class="example-box">
+            <div>原句：Tony <b>feels</b> tired today.（无超人，有 s）</div>
+            <div>否定：Tony <span class="hl-red">doesn't feel</span> tired today.</div>
+            <div>疑问：<span class="hl-red">Does</span> Tony <span class="hl-red">feel</span> tired today?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: 3 Traps -->
+    <div>
+      <h2 class="step-title"><span class="step-num">2</span>考试最爱考的 3 个扣分陷阱（千万别中招！）</h2>
+      <div class="three-col">
+        <div class="box box-amber">
+          <div class="box-head" style="color:#b45309;">陷阱 1：人名 + 逗号命令句</div>
+          <div style="font-size:12px;">
+            看到<b>人名后面有逗号</b>，是当面喊他下命令！否定永远用 <span class="hl-red">don't</span>，<b>绝不用 doesn't</b>！
+          </div>
+          <div class="example-box">
+            <div>Jane<b>,</b> walk along Happy Road.</div>
+            <div>→ Jane, <span class="hl-red">don't</span> walk...</div>
+            <div style="margin-top:3px;">Sam<b>,</b> play football in the street.</div>
+            <div>→ Sam, <span class="hl-red">don't</span> play...</div>
+          </div>
+        </div>
+
+        <div class="box box-purple">
+          <div class="box-head" style="color:#6d28d9;">陷阱 2：疑问句“一变二”</div>
+          <div style="font-size:12px;">
+            自己不能问自己，改疑问句时记得换人称：
+            <b>I → you</b>，<b>my → your</b>，<b>we → you</b>。
+          </div>
+          <div class="example-box">
+            <div><b>必背死对子：</b></div>
+            <div>I am excited. → <span class="hl-blue">Are you</span> excited?</div>
+            <div style="margin-top:3px;">She is <b>my</b> grandma.</div>
+            <div>→ Is she <span class="hl-blue">your</span> grandma?</div>
+          </div>
+        </div>
+
+        <div class="box box-green">
+          <div class="box-head" style="color:#047857;">陷阱 3：回答“照镜子原则”</div>
+          <div style="font-size:12px;">
+            ① <b>谁开头问，就用谁收尾答</b>；<br/>
+            ② <b>答句不能写人名/物名</b>，必须换小代词 <b>he / she / it / they / there</b>！
+          </div>
+          <div class="example-box">
+            <div><b>Does</b> Lucy...? → Yes, <span class="hl-green">she does</span>.</div>
+            <div><b>Do</b> plants...? → No, <span class="hl-green">they don't</span>.</div>
+            <div><b>Is there</b>...? → Yes, <span class="hl-green">there is</span>.</div>
+            <div><b>Are you</b>...? → Yes, <span class="hl-green">I am</span>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Wh-questions -->
+    <div class="box box-amber" style="background:#fffdf5;">
+      <h2 class="step-title" style="margin-bottom:4px;"><span class="step-num" style="background:#d97706;">3</span>终极压轴：对划线部分提问 = 【疑问词】 + 【一般疑问句】</h2>
+      <div style="font-size:12.2px;font-weight:700;color:#78350f;">
+        三步走口诀：<b>① 一换</b>（划线部分换成疑问词放最前）→ <b>② 二变</b>（没划线的部分变成一般疑问句，别忘超人/救兵和吸 s！）→ <b>③ 三删</b>（删掉划线原词，句尾打 ?）
+      </div>
+      <div class="wh-grid">
+        <div class="wh-cell">
+          <div><span class="wh-word">How</span>　问感受 / 味道</div>
+          <div class="wh-ex">Lily feels <u>sad</u> today.<br/>→ <b>How</b> does Lily feel today?</div>
+        </div>
+        <div class="wh-cell">
+          <div><span class="wh-word">Where</span>　问地点（别丢 from）</div>
+          <div class="wh-ex">Water drops come from <u>the sea</u>.<br/>→ <b>Where</b> do water drops come from?</div>
+        </div>
+        <div class="wh-cell">
+          <div><span class="wh-word">What</span>　问职业 / 梦想 / 擅长</div>
+          <div class="wh-ex">Amy is good at <u>singing</u>.<br/>→ <b>What</b> is Amy good at?</div>
+        </div>
+        <div class="wh-cell">
+          <div><span class="wh-word">When</span>　问时间</div>
+          <div class="wh-ex">We have a picnic <u>in April</u>.<br/>→ <b>When</b> do you have a picnic?</div>
+        </div>
+        <div class="wh-cell">
+          <div><span class="wh-word">Why</span>　问原因 / 目的</div>
+          <div class="wh-ex">People get together <u>to celebrate...</u><br/>→ <b>Why</b> do people get together?</div>
+        </div>
+        <div class="wh-cell">
+          <div><span class="wh-word">How many + 复数</span>　问数量</div>
+          <div class="wh-ex">There are <u>six</u> birds in the tree.<br/>→ <b>How many birds</b> are there...?</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4: Quick Bonus Grammar Reminders from Worksheets -->
+    <div class="box" style="background:#f8fafc;border-color:#94a3b8;padding:8px 12px;">
+      <div class="box-head" style="font-size:13px;color:#0f172a;margin-bottom:4px;">附赠彩蛋：卷子高频必背固定搭配（填空 &amp; 选择题秒杀）</div>
+      <div class="three-col" style="font-size:11.6px;">
+        <div>• <b>be good at + 动词ing</b>（good at <span class="hl-blue">making / drawing</span>）<br/>• <b>Thank you for + 动词ing</b>（for <span class="hl-blue">helping</span>）</div>
+        <div>• <b>want + to + 动词原形</b>（want <span class="hl-blue">to be / to read</span>）<br/>• <b>It's + 形容词 + to + 原形</b>（fun <span class="hl-blue">to ride</span>）</div>
+        <div>• <b>let + 人 + 动词原形</b>（lets me <span class="hl-blue">clean / try</span>）<br/>• <b>There be 就近原则</b>（单数/不可数用 <span class="hl-blue">is</span>）</div>
+      </div>
+    </div>
+
+    <!-- Bottom 3-second self-check -->
+    <div class="checklist">
+      <span style="color:#1d4ed8;">交卷前 3 秒自查：</span>
+      <span class="chk-item"><span class="chk-box"></span> 句首字母大写了吗？</span>
+      <span class="chk-item"><span class="chk-box"></span> 疑问句末尾打“?”了吗？</span>
+      <span class="chk-item"><span class="chk-box"></span> 见到 does / doesn't 吸走 s 了吗？</span>
+      <span class="chk-item"><span class="chk-box"></span> I / my 变 you / your 了吗？</span>
+    </div>
+  </main>
+</body>
+</html>
