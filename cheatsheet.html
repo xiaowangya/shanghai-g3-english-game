@@ -53,7 +53,29 @@
     }
     .btn-print { background: #2563eb; color: #fff; }
     .btn-pdf { background: #10b981; color: #fff; }
+    .btn-img { background: #f59e0b; color: #fff; }
     .btn-back { background: #f1f5f9; color: #334155; }
+    .print-tip {
+      max-width: 210mm;
+      margin: 0 auto 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+      color: #9a3412;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+    }
+    body.clean-shot { background: #ffffff; overflow: hidden; }
+    body.clean-shot .toolbar, body.clean-shot .print-tip { display: none !important; }
+    body.clean-shot .sheet {
+      width: 100%;
+      min-height: auto;
+      margin: 0;
+      padding: 24px 28px;
+      box-shadow: none;
+    }
 
     /* A4 Sheet */
     .sheet {
@@ -70,13 +92,14 @@
 
     @media print {
       html, body { background: #ffffff; }
-      .toolbar { display: none !important; }
+      .toolbar, .print-tip { display: none !important; }
       .sheet {
         width: 100%;
         min-height: auto;
         margin: 0;
         padding: 0;
         box-shadow: none;
+        zoom: 0.86;
       }
     }
 
@@ -311,13 +334,15 @@
 </head>
 <body>
   <div class="toolbar">
-    <div style="font-weight:800;font-size:15px;color:#1e293b;">📄 A4 单页打印预览（贴书桌超好用）</div>
+    <div style="font-weight:800;font-size:15px;color:#1e293b;">📄 A4 单页秘籍卡（打印前记得先关掉 VPN 哦）</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <a href="./index.html" class="toolbar-btn btn-back">← 返回闯关游戏</a>
-      <a href="./句子超人秘籍卡_A4打印版.pdf" download class="toolbar-btn btn-pdf">⬇️ 下载 PDF</a>
-      <button onclick="window.print()" class="toolbar-btn btn-print">🖨️ 直接打印</button>
+      <a href="./index.html" class="toolbar-btn btn-back">← 返回游戏</a>
+      <a href="./cheat-sheet-a4.pdf" class="toolbar-btn btn-pdf">📄 打开单页 PDF（推荐打印）</a>
+      <a href="./cheat-sheet-a4.png" class="toolbar-btn btn-img">🖼️ 高清图片版</a>
+      <button onclick="smartPrint()" class="toolbar-btn btn-print">🖨️ 直接打印</button>
     </div>
   </div>
+  <div id="print-tip" class="print-tip"></div>
 
   <main class="sheet">
     <!-- Top Banner -->
@@ -479,5 +504,23 @@
       <span class="chk-item"><span class="chk-box"></span> I / my 变 you / your 了吗？</span>
     </div>
   </main>
+
+  <script>
+    if (location.search.indexOf('clean=1') !== -1) {
+      document.body.classList.add('clean-shot');
+    }
+    function smartPrint() {
+      const ua = navigator.userAgent || '';
+      const isWeChat = /MicroMessenger/i.test(ua);
+      const isStandalone = window.navigator.standalone === true;
+      const tip = document.getElementById('print-tip');
+      if (isWeChat || isStandalone) {
+        tip.style.display = 'block';
+        tip.textContent = '💡 当前在微信/桌面全屏模式，请先点上面绿色「📄 打开单页 PDF」或黄色「🖼️ 高清图片版」，再用系统分享打印（打印前请先关闭 VPN）！';
+        return;
+      }
+      window.print();
+    }
+  </script>
 </body>
 </html>
